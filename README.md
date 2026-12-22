@@ -4,18 +4,66 @@ Primera versión ejecutable de Bookish, un diario lector social.
 
 ## Requisitos
 
-- Node.js 20 o posterior
+- Node.js 20.19 o posterior
 - Conexión a internet para buscar títulos y portadas en Open Library
 
 ## Ejecutar
 
-Desde esta carpeta:
+Desde esta carpeta, la primera vez y cada vez que cambien las dependencias:
+
+```sh
+npm install
+```
+
+Y para prender la app:
 
 ```sh
 npm start
 ```
 
-Después abrí <http://localhost:4173>. El servidor crea `data/bookish.json` la primera vez. Ese archivo guarda cuentas, lecturas, perfiles, relaciones, likes, comentarios y listas. Está excluido de Git.
+Después abrí <http://localhost:4173>. Los cambios en el front se ven al guardar el archivo. Si cambiás algo del backend, cortá con Ctrl+C y volvé a correr `npm start`.
+
+El servidor crea `data/bookish.json` la primera vez. Ese archivo guarda cuentas, lecturas, perfiles, relaciones, likes, comentarios y listas. Está excluido de Git, igual que las fotos de `data/fotos/`.
+
+## Cómo está ordenado
+
+```
+frontend/            lo que se ve: React y CSS
+  index.html         la página donde se monta la app
+  sw.js              deja abrir la app sin conexión y avisa cuando hay versión nueva
+  public/            íconos y manifest
+  src/pages/         una pantalla por archivo (inicio, diario, biblioteca, perfil…)
+  src/dialogs/       las ventanas que se abren encima (ficha del libro, registrar lectura…)
+  src/components/    piezas que se repiten (tarjeta, tapa, estrellas, avatar…)
+  src/layout/        lo que está siempre: menú, buscador, columna derecha
+  src/state/         los datos que comparten las pantallas
+  src/lib/           funciones sueltas: pedidos al backend, fechas, Open Library
+  src/i18n/          los textos en inglés
+  src/styles/        global.css para toda la app y un archivo por pantalla
+backend/             lo que responde a cada pedido: Hono
+  api.ts             junta todas las rutas
+  accounts.ts …      un archivo por tema: cuentas, perfiles, fotos, feed, lecturas, listas
+  common/            lo que usan varios temas
+  cloudflare/        el arranque en la app publicada
+  local/             el arranque en tu computadora (npm start) y la página de Swagger
+db/                  cómo se guardan los datos: en Cloudflare (D1) y en tu computadora (data/)
+shared/              los tipos que usan el front y el back
+test/                las pruebas
+```
+
+El código está en inglés, los comentarios en español, y los commits en inglés con prefijo, como `feat: add profile banner`.
+
+## Comandos
+
+- `npm start`: prende la app en tu computadora.
+- `npm test`: revisa los tipos y corre las pruebas.
+- `npm run build`: arma el front en `dist/`. Cloudflare lo hace solo al publicar.
+- `npm run bump`: sube el número de versión en `package.json`. Hacelo antes de publicar, para que a la gente le aparezca el aviso "Actualizar".
+- `npm run format`: acomoda el formato del código.
+
+## API
+
+Con `npm start` prendido, en <http://localhost:4173/swagger> están todas las rutas, con lo que recibe y devuelve cada una, y se pueden probar ahí. Esa página existe solo en tu computadora, no en la app publicada.
 
 Las cuentas se comparten entre quienes usan la misma instancia del servidor. Para que amistades puedan entrar desde internet, Bookish necesita publicarse en un hosting con almacenamiento persistente. La sesión se mantiene mientras corre el servidor; al reiniciarlo, cada persona debe iniciar sesión otra vez.
 
@@ -52,7 +100,7 @@ En la computadora, sin esos valores, `npm start` muestra cada correo en la conso
 
 ## Idiomas
 
-En `public/app.js` los textos se escriben en español, como `tr("Mi biblioteca")`. El inglés está en `public/en.js`, con el texto en español como clave. `npm test` avisa si falta alguno.
+En el código los textos se escriben en español, como `tr("Mi biblioteca")`. El inglés está en `frontend/src/i18n/en.ts`, con el texto en español como clave. `npm test` avisa si falta alguno.
 
 Las sinopsis de Open Library se traducen con [Workers AI](https://developers.cloudflare.com/workers-ai/) y cada traducción queda guardada en D1. El cupo gratis es diario: si se termina, se muestra la original hasta el día siguiente. Con `npm start` no se traducen, porque eso solo corre en Cloudflare.
 
