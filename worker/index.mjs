@@ -1,6 +1,7 @@
 import core from '../src/core.js';
 import authMod from '../src/auth.js';
-import { init, loadDb, saveDb, loadSession, saveSessions } from './d1store.mjs';
+import mailMod from '../src/email.js';
+import { init, loadDb, saveDb, loadSession, saveSessions, deleteOtherSessions } from './d1store.mjs';
 import { translatedSynopsis } from './synopsis.mjs';
 
 const { createApi } = core;
@@ -8,12 +9,15 @@ const auth = authMod.makeAuth();
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const tokenOf = (cookie) => (cookie || '').split(';').map((x) => x.trim()).find((x) => x.startsWith('bookish_session='))?.slice(16) || '';
 
+const CONFLICT = Symbol('conflict');
+
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const text = ['GET', 'HEAD'].includes(request.method) ? '' : await request.text();
   const cookie = request.headers.get('cookie') || '';
   const token = tokenOf(cookie);
   await init(env.DB);
+  const sendMail = mailMod.makeMailer({ apiKey: env.RESEND_API_KEY, from: env.MAIL_FROM });
   const uid0 = await loadSession(env.DB, token);
   // Si dos personas guardan a la vez, la segunda reintenta con los datos nuevos.
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -28,9 +32,15 @@ async function handleApi(request, env) {
       writeHead(s, h) { status = s; headers = { ...headers, ...h }; },
       end(b) { out = b || ''; },
     };
-    const api = createApi({ db, sessions, persist: async () => {}, auth });
-    await api(req, res, url);
-    if (!(await saveDb(env.DB, db, raw, version))) continue;
+    // Se guarda acá mismo, así un correo o un cierre de sesiones sale solo si el cambio quedó guardado.
+    const persist = async () => { if (!(await saveDb(env.DB, db, raw, version))) throw CONFLICT; };
+    const api = createApi({ db, sessions, persist, auth, sendMail, baseUrl: url.origin, endOtherSessions: (userId, keep) => deleteOtherSessions(env.DB, userId, keep) });
+    try {
+      await api(req, res, url);
+    } catch (e) {
+      if (e === CONFLICT) continue;
+      throw e;
+    }
     const added = new Map([...sessions].filter(([t, u]) => before.get(t) !== u));
     const removed = [...before.keys()].filter((t) => !sessions.has(t));
     await saveSessions(env.DB, added, removed);

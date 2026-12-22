@@ -1,8 +1,12 @@
 'use strict';
 // Lógica de Bookish, independiente de dónde corre (servidor Node o Cloudflare Worker).
 // Recibe la base en memoria (db), las sesiones, cómo guardar (persist) y cómo manejar contraseñas (auth).
+const { verificationEmail } = require('./email.js');
+const VERIFY_HOURS = 24, RESEND_WAIT_MS = 60 * 1000, EMAILS_PER_DAY = 6;
 const EMPTY_DB = () => ({ users: [], shelves: [], readings: [], posts: [], follows: [], likes: [], comments: [], postLikes: [], postComments: [], lists: [], listLikes: [], listComments: [] });
-function createApi({ db, sessions, persist, auth }) {
+// sendMail manda un correo y responde si salió (null: el envío no está configurado). baseUrl es la dirección de la app para los enlaces.
+// endOtherSessions(userId, token) cierra las demás sesiones de una cuenta.
+function createApi({ db, sessions, persist, auth, sendMail = null, baseUrl = '', endOtherSessions = async () => {} }) {
 const uid = () => globalThis.crypto.randomUUID();
 const normFmt = v => v==='paper'?'paper':v==='audio'?'audio':(v==='ebook'||v==='digital')?'ebook':null;
 // Página y motivo de un libro abandonado (solo los ve quien lo abandonó). Una lectura está abierta si no terminó ni se abandonó.
@@ -18,10 +22,22 @@ function syncShelf(userId, r) {
 }
 const latestPerUser = rs => [...new Map([...rs].sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).map(r=>[r.userId,r])).values()];
 const safeUser = u => u && ({ id:u.id, username:u.username, displayName:u.displayName, bio:u.bio || '', createdAt:u.createdAt, goal:u.goal||0 });
+// Lo que cada persona ve de su propia cuenta. El correo no va nunca en safeUser, que es lo que ven los demás.
+const ownUser = u => u ? { ...safeUser(u), email:u.email||'', emailVerified:!!u.emailVerifiedAt, pendingEmail:u.pendingEmail||'', canVerifyEmail:!!sendMail } : null;
+const validEmail = e => e.length<=254 && /^[^\s@,;:<>"()\[\]\\]+@[^\s@,;:<>"()\[\]\\]+\.[^\s@,;:<>"()\[\]\\]+$/.test(e);
+const emailTaken = (email, u) => db.users.some(x=>x!==u&&x.email===email);
+const sha256 = async t => [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sentToday = u => u.emailSends?.day===new Date().toISOString().slice(0,10) ? u.emailSends.count : 0;
+// Prepara el enlace (en la base queda solo su hash) y devuelve cómo mandarlo; se manda recién después de guardar.
+async function prepareVerification(u, email) {
+  const token=uid()+uid(); u.emailToken={hash:await sha256(token),email,sentAt:Date.now(),expiresAt:Date.now()+VERIFY_HOURS*3600000}; u.emailSends={day:new Date().toISOString().slice(0,10),count:sentToday(u)+1};
+  return () => sendMail({ to:email, ...verificationEmail({ name:u.displayName, username:u.username, link:`${baseUrl}/?verificar=${token}`, hours:VERIFY_HOURS }) });
+}
 function send(res, status, body, extra={}) { res.writeHead(status, { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store', ...extra }); res.end(JSON.stringify(body)); }
 function fail(res, status, message) { send(res, status, { error:message }); }
 function cookie(res, value='') { res.setHeader('Set-Cookie', `bookish_session=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${value?2592000:0}${res.secure?'; Secure':''}`); }
-function currentUser(req) { const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('bookish_session='))?.slice(16); return token ? db.users.find(u=>u.id===sessions.get(token)) : null; }
+const sessionToken = req => (req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('bookish_session='))?.slice(16);
+function currentUser(req) { const token=sessionToken(req); return token ? db.users.find(u=>u.id===sessions.get(token)) : null; }
 async function body(req) { let s=''; for await (const c of req) { s+=c; if(s.length>1e6) throw Error('Cuerpo demasiado grande'); } return s?JSON.parse(s):{}; }
 const byUser = id => safeUser(db.users.find(u=>u.id===id));
 const canSee = (l, v) => l.public !== false || l.userId === v;
@@ -31,13 +47,41 @@ function enrichedPost(p, viewer, depth=0) { const comments=db.postComments.filte
 function publicProfile(u, viewer) { const following=db.follows.some(f=>f.followerId===viewer&&f.followingId===u.id); return { ...safeUser(u), following, followers:db.follows.filter(f=>f.followingId===u.id).length, followingCount:db.follows.filter(f=>f.followerId===u.id).length, readings:db.readings.filter(r=>r.userId===u.id&&r.finishedAt).length, yearCount:db.readings.filter(r=>r.userId===u.id&&String(r.finishedAt||'').startsWith(String(new Date().getFullYear()))).length }; }
 async function api(req,res,url) {
   let user=currentUser(req); const method=req.method, p=url.pathname;
-  if(p==='/api/register'&&method==='POST') { const b=await body(req), username=String(b.username||'').trim().toLowerCase(), email=String(b.email||'').trim().toLowerCase(), password=String(b.password||''); if(!/^[a-z0-9_]{3,20}$/.test(username)) return fail(res,400,'El usuario debe tener 3 a 20 caracteres (letras, números o _).'); if(!/^\S+@\S+\.\S+$/.test(email)) return fail(res,400,'Ingresá un email válido.'); if(password.length<8) return fail(res,400,'La contraseña debe tener al menos 8 caracteres.'); if(db.users.some(u=>u.username===username||u.email===email)) return fail(res,409,'Ese usuario o email ya está registrado.'); const cred=await auth.hash(password), u={id:uid(),username,email,...cred,displayName:String(b.displayName||username).trim().slice(0,50),bio:'',createdAt:new Date().toISOString()}; db.users.push(u); await persist(); const token=uid(); sessions.set(token,u.id); cookie(res,token); return send(res,201,{user:safeUser(u)}); }
-  if(p==='/api/login'&&method==='POST') { const b=await body(req), key=String(b.login||'').trim().toLowerCase(), u=db.users.find(x=>x.username===key||x.email===key); if(!u) return fail(res,401,'Usuario/email o contraseña incorrectos.'); if(!(await auth.verify(String(b.password||''),u))) return fail(res,401,'Usuario/email o contraseña incorrectos.'); const token=uid();sessions.set(token,u.id);cookie(res,token);return send(res,200,{user:safeUser(u)}); }
+  if(p==='/api/register'&&method==='POST') { const b=await body(req), username=String(b.username||'').trim().toLowerCase(), email=String(b.email||'').trim().toLowerCase(), password=String(b.password||''); if(!/^[a-z0-9_]{3,20}$/.test(username)) return fail(res,400,'El usuario debe tener 3 a 20 caracteres (letras, números o _).'); if(!validEmail(email)) return fail(res,400,'Ingresá un email válido.'); if(password.length<8) return fail(res,400,'La contraseña debe tener al menos 8 caracteres.'); if(db.users.some(u=>u.username===username||u.email===email)) return fail(res,409,'Ese usuario o email ya está registrado.'); const cred=await auth.hash(password), u={id:uid(),username,email,...cred,displayName:String(b.displayName||username).trim().slice(0,50),bio:'',createdAt:new Date().toISOString()}; db.users.push(u); const mail=sendMail&&await prepareVerification(u,email); await persist(); const emailSent=mail?await mail():false; const token=uid(); sessions.set(token,u.id); cookie(res,token); return send(res,201,{user:ownUser(u),emailSent}); }
+  if(p==='/api/login'&&method==='POST') { const b=await body(req), key=String(b.login||'').trim().toLowerCase(), u=db.users.find(x=>x.username===key||x.email===key); if(!u) return fail(res,401,'Usuario/email o contraseña incorrectos.'); if(!(await auth.verify(String(b.password||''),u))) return fail(res,401,'Usuario/email o contraseña incorrectos.'); const token=uid();sessions.set(token,u.id);cookie(res,token);return send(res,200,{user:ownUser(u)}); }
   if(p==='/api/logout'&&method==='POST'){const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('bookish_session='))?.slice(16);if(token)sessions.delete(token);cookie(res);return send(res,200,{ok:true});}
-  if(p==='/api/me'&&method==='GET') return send(res,200,{user:safeUser(user)});
+  if(p==='/api/me'&&method==='GET') return send(res,200,{user:ownUser(user)});
+  // Sin sesión a propósito: el enlace del correo se puede abrir en otro navegador.
+  if(p==='/api/email/verify'&&method==='POST') { const b=await body(req), hash=await sha256(String(b.token||'')), u=db.users.find(x=>x.emailToken?.hash===hash), t=u?.emailToken;
+    if(!t||t.expiresAt<Date.now()||(t.email!==u.email&&t.email!==u.pendingEmail)) return fail(res,400,'Este enlace ya se usó o venció. Pedí uno nuevo desde Configuración.');
+    if(emailTaken(t.email,u)) return fail(res,409,'Ese correo ya lo usa otra cuenta.');
+    u.email=t.email; u.emailVerifiedAt=new Date().toISOString(); delete u.pendingEmail; delete u.emailToken; await persist(); return send(res,200,{email:u.email}); }
   if(!user) return fail(res,401,'Iniciá sesión para continuar.');
+  if(p==='/api/password'&&method==='POST') { const b=await body(req), next=String(b.next||'');
+    if(next.length<8) return fail(res,400,'La contraseña nueva debe tener al menos 8 caracteres.');
+    if(!(await auth.verify(String(b.current||''),user))) return fail(res,400,'La contraseña actual no es correcta.');
+    if(next===b.current) return fail(res,400,'La contraseña nueva tiene que ser distinta de la actual.');
+    Object.assign(user,await auth.hash(next)); await persist(); await endOtherSessions(user.id,sessionToken(req)); return send(res,200,{ok:true}); }
+  if(p==='/api/email'&&method==='POST') { const b=await body(req), email=String(b.email||'').trim().toLowerCase();
+    if(!validEmail(email)) return fail(res,400,'Ingresá un email válido.');
+    if(!(await auth.verify(String(b.password||''),user))) return fail(res,400,'La contraseña no es correcta.');
+    if(email===user.email) return fail(res,400,'Ese ya es tu correo.');
+    if(emailTaken(email,user)) return fail(res,409,'Ese correo ya lo usa otra cuenta.');
+    if(user.emailVerifiedAt&&!sendMail) return fail(res,503,'Todavía no se puede cambiar un correo verificado. Probá más adelante.');
+    if(sendMail&&sentToday(user)>=EMAILS_PER_DAY) return fail(res,429,'Ya pediste varios correos hoy. Probá de nuevo mañana.');
+    // Un correo verificado sigue valiendo hasta que se confirme el nuevo.
+    if(user.emailVerifiedAt) user.pendingEmail=email; else user.email=email;
+    const mail=sendMail&&await prepareVerification(user,email); await persist(); return send(res,200,{emailSent:mail?await mail():false,user:ownUser(user)}); }
+  if(p==='/api/email/resend'&&method==='POST') { const email=user.pendingEmail||(user.emailVerifiedAt?'':user.email);
+    if(!sendMail) return fail(res,503,'Todavía no se pueden mandar correos. Probá más adelante.');
+    if(!email) return fail(res,400,'No tenés ningún correo para confirmar.');
+    if(Date.now()-(user.emailToken?.sentAt||0)<RESEND_WAIT_MS) return fail(res,429,'Recién te mandamos uno. Esperá un minuto y probá de nuevo.');
+    if(sentToday(user)>=EMAILS_PER_DAY) return fail(res,429,'Ya pediste varios correos hoy. Probá de nuevo mañana.');
+    const mail=await prepareVerification(user,email); await persist();
+    if(!(await mail())) return fail(res,502,'No pudimos mandar el correo. Probá de nuevo en un rato.');
+    return send(res,200,{email}); }
   if(p==='/api/profile'&&method==='GET') { const username=url.searchParams.get('username')||user.username, target=db.users.find(x=>x.username===username.toLowerCase()); if(!target)return fail(res,404,'No encontramos ese perfil.'); const profile={...publicProfile(target,user.id),favorites:target.favorites||[]}; const readings=db.readings.filter(r=>r.userId===target.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(r=>enrichedReading(r,user.id)); const posts=db.posts.filter(x=>x.userId===target.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(x=>enrichedPost(x,user.id)); const shelf=db.shelves.filter(s=>s.userId===target.id).map(s=>s.book); const lists=db.lists.filter(l=>l.userId===target.id&&canSee(l,user.id)); return send(res,200,{profile,readings,posts,shelf,lists}); }
-  if(p==='/api/profile'&&method==='PATCH') { const b=await body(req); user.displayName=String(b.displayName||user.username).trim().slice(0,50); user.bio=String(b.bio||'').trim().slice(0,240); if(b.goal!==undefined)user.goal=Math.max(0,Math.min(1000,parseInt(b.goal,10)||0)); await persist(); return send(res,200,{user:safeUser(user)}); }
+  if(p==='/api/profile'&&method==='PATCH') { const b=await body(req); user.displayName=String(b.displayName||user.username).trim().slice(0,50); user.bio=String(b.bio||'').trim().slice(0,240); if(b.goal!==undefined)user.goal=Math.max(0,Math.min(1000,parseInt(b.goal,10)||0)); await persist(); return send(res,200,{user:ownUser(user)}); }
   if(p==='/api/favorites'&&method==='PUT') { const b=await body(req); if(!Array.isArray(b.books))return fail(res,400,'Faltan los libros favoritos.'); const favs=new Map(); for(const x of b.books){ if(!x?.title)return fail(res,400,'El libro necesita un título.'); const key=String(x.key||x.id||x.title).slice(0,180); if(!favs.has(key))favs.set(key,{key,title:String(x.title).slice(0,200),author:String(x.author||'').slice(0,120),cover:String(x.cover||'').slice(0,500)}); } if(favs.size>4)return fail(res,400,'Podés elegir hasta 4 favoritos.'); user.favorites=[...favs.values()]; await persist(); return send(res,200,{favorites:user.favorites}); }
   if(p==='/api/users'&&method==='GET') { const q=(url.searchParams.get('q')||'').toLowerCase(); const users=db.users.filter(u=>u.id!==user.id&&(!q||u.username.includes(q)||u.displayName.toLowerCase().includes(q))).slice(0,30).map(u=>publicProfile(u,user.id)); return send(res,200,{users}); }
   if(p==='/api/follow'&&method==='POST') { const b=await body(req), target=db.users.find(u=>u.username===String(b.username||'').toLowerCase()); if(!target||target.id===user.id)return fail(res,400,'No se puede seguir ese perfil.'); if(!db.follows.some(f=>f.followerId===user.id&&f.followingId===target.id))db.follows.push({followerId:user.id,followingId:target.id}); await persist();return send(res,200,{ok:true}); }

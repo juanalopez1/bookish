@@ -173,6 +173,7 @@ function toast(s) {
   setTimeout(() => t.classList.remove("show"), 2100);
 }
 async function init() {
+  const verified = await verifyFromLink();
   try {
     const d = await api("/api/me");
     if (d.user) {
@@ -182,6 +183,7 @@ async function init() {
   } catch {
     showAuth();
   }
+  if (verified) showVerifyResult(verified);
 }
 function showAuth() {
   $("#auth-screen").classList.add("visible");
@@ -302,7 +304,7 @@ async function renderPageCore(page, keep) {
     if (page === "home") {
       const d = await api("/api/feed"),
         feed = d.items || [];
-      root.innerHTML = `${heading(tr("HOLA, {name}", { name: esc(me.displayName.split(" ")[0]).toUpperCase() }), tr("Lo que estás leyendo"), "")}${installCardHtml()}${readingNowHtml(false) || startCard()}${mobileRailHtml()}<div class="section-heading"><h2>${tr("Tu actividad lectora")}</h2><button data-page="discover">${tr("Encontrar lectoras →")}</button></div>${feed.length ? feed.map((i) => (i.type === "post" ? postActivity(i.data) : activity(i.data))).join("") : empty("📚", tr("Tu feed está listo para llenarse"), tr("Seguí a gente lectora para ver qué están leyendo, sus reseñas y publicaciones."), `<button class="button primary" data-page="discover">${tr("Encontrar gente")}</button>`)}</section>`;
+      root.innerHTML = `${heading(tr("HOLA, {name}", { name: esc(me.displayName.split(" ")[0]).toUpperCase() }), tr("Lo que estás leyendo"), "")}${verifyCardHtml()}${installCardHtml()}${readingNowHtml(false) || startCard()}${mobileRailHtml()}<div class="section-heading"><h2>${tr("Tu actividad lectora")}</h2><button data-page="discover">${tr("Encontrar lectoras →")}</button></div>${feed.length ? feed.map((i) => (i.type === "post" ? postActivity(i.data) : activity(i.data))).join("") : empty("📚", tr("Tu feed está listo para llenarse"), tr("Seguí a gente lectora para ver qué están leyendo, sus reseñas y publicaciones."), `<button class="button primary" data-page="discover">${tr("Encontrar gente")}</button>`)}</section>`;
     } else if (page === "diary") {
       const entries = [
         ...myReadings.map((r) => ({ at: r.createdAt, html: activity({ ...r, user: me, likes: r.likes || 0, comments: r.comments || [] }) })),
@@ -1613,7 +1615,10 @@ $("#auth-form").addEventListener("submit", async (e) => {
       body: JSON.stringify(payload),
     });
     me = d.user;
+    $("#auth-note")?.remove();
+    e.target.reset();
     await showApp();
+    if (d.emailSent) toast(tr("Te mandamos un correo para confirmar tu cuenta"));
   } catch (err) {
     $("#auth-error").textContent = err.message;
   }
@@ -2075,6 +2080,7 @@ function settingsHtml() {
   return `<button class="text-btn back-btn" data-page="profile">${tr("← Mi perfil")}</button>${heading(tr("TU BOOKISH"), tr("Configuración"), tr("Dejá la app a tu gusto."))}
     <section class="set-block"><h2 id="set-theme">${tr("Apariencia")}</h2>${choice("theme", THEME, [["light", tr("Claro")], ["dark", tr("Nocturno")], ["auto", tr("Según el dispositivo")]])}</section>
     <section class="set-block"><h2 id="set-lang">${tr("Idioma")}</h2>${choice("lang", LANG, [["es", "Español"], ["en", "English"]])}<p class="hint">${tr("Las sinopsis también se traducen a este idioma.")}</p></section>
+    ${accountSettingsHtml()}
     <section class="set-block"><h2>${tr("La app")}</h2><div class="set-list">${canInstall() ? item("install", svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', 20), tr("Instalar app")) : ""}${item("check-update", svg('<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>', 20), `${tr("Buscar actualizaciones")} <small>v${APP_VERSION}</small>`)}${item("logout", svg('<path d="M9 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h3M15 8l4 4-4 4M19 12H9"/>', 20), tr("Cerrar sesión"), "out")}</div></section>`;
 }
 async function changeLang(lang) {
@@ -2144,6 +2150,92 @@ document.addEventListener("submit", async (e) => {
     toast(err.message);
   }
 });
+// ---- Cuenta: correo y contraseña ----
+async function verifyFromLink() {
+  const token = new URLSearchParams(location.search).get("verificar");
+  if (!token) return null;
+  // El enlace sirve una sola vez: se saca de la barra para que no quede en el historial.
+  history.replaceState(null, "", location.pathname + location.hash);
+  try {
+    return { ok: true, text: tr("{email} ya es el correo de tu cuenta.", { email: (await api("/api/email/verify", { method: "POST", body: JSON.stringify({ token }) })).email }) };
+  } catch (e) {
+    return { ok: false, text: e.message };
+  }
+}
+function showVerifyResult(v) {
+  const title = v.ok ? tr("Correo confirmado") : tr("No pudimos confirmar tu correo");
+  if (me) {
+    openModal(title, tr("TU CUENTA"), `<p class="acc-text">${esc(v.text)}</p><div class="modal-actions"><button type="button" class="button primary" data-close>${tr("Listo")}</button></div>`);
+    return;
+  }
+  $("#auth-note")?.remove();
+  $(".auth-tabs").insertAdjacentHTML("beforebegin", `<div class="auth-note" id="auth-note" role="status"><strong>${title}</strong><span>${esc(v.text)}${v.ok ? (" " + tr("Iniciá sesión para seguir.")) : ""}</span></div>`);
+}
+const needsVerify = () => !!me?.canVerifyEmail && !!me.email && !me.emailVerified;
+function verifyCardHtml() {
+  let hidden = false;
+  try {
+    hidden = sessionStorage.getItem("bookish.verifyLater") === me?.id;
+  } catch {}
+  if (hidden || !needsVerify()) return "";
+  return `<section class="install-card"><div class="install-copy"><strong>${tr("Confirmá tu correo")}</strong><p>${tr("Queremos saber que {email} es tuyo. Si ya te llegó nuestro correo, abrí el enlace. Si no, pedilo acá.", { email: `<b class="acc-mail">${esc(me.email)}</b>` })}</p><div class="install-actions"><button class="button primary" data-account="resend">${tr("Mandarme el enlace")}</button><button class="text-btn" data-account="email">${tr("Cambiar correo")}</button><button class="text-btn" data-account="later">${tr("Ahora no")}</button></div></div></section>`;
+}
+function accountSettingsHtml() {
+  const tag = !me.email ? "" : me.emailVerified ? `<span class="acc-tag ok">${tr("Confirmado")}</span>` : `<span class="acc-tag">${tr("Sin confirmar")}</span>`,
+    pending = me.pendingEmail ? `<p>${tr("Falta confirmar {email}. Hasta entonces seguís con el correo de arriba.", { email: `<b class="acc-mail">${esc(me.pendingEmail)}</b>` })}</p>` : "",
+    resend = me.canVerifyEmail && (me.pendingEmail || needsVerify());
+  return `<section class="acc-section"><h2 class="bk-section">${tr("Cuenta")}</h2><div class="acc-card"><div class="acc-row"><div class="acc-copy"><strong>${tr("Correo")}</strong><div class="acc-value"><span class="acc-mail">${esc(me.email) || tr("Todavía no agregaste un correo")}</span> ${tag}</div>${pending}</div><div class="acc-actions">${resend ? `<button class="button" data-account="resend">${tr("Mandarme el enlace")}</button>` : ""}<button class="button" data-account="email">${me.email ? tr("Cambiar correo") : tr("Agregar correo")}</button></div></div><div class="acc-row"><div class="acc-copy"><strong>${tr("Contraseña")}</strong><p>${tr("Al cambiarla se cierra tu sesión en los demás dispositivos.")}</p></div><div class="acc-actions"><button class="button" data-account="password">${tr("Cambiar contraseña")}</button></div></div></div></section>`;
+}
+const passField = (name, label, auto, extra = "") => `<div class="field"><label for="acc-${name}">${label}</label><input id="acc-${name}" name="${name}" type="password" autocomplete="${auto}" required ${extra}></div>`;
+const accountForm = (fields, button) => `<form class="profile-form">${fields}<div class="modal-actions"><button type="button" class="button" data-close>${tr("Cancelar")}</button><button class="button primary">${button}</button></div></form>`;
+function passwordModal() {
+  openModal(
+    tr("Cambiar contraseña"),
+    tr("TU CUENTA"),
+    accountForm(passField("current", tr("Contraseña actual"), "current-password") + passField("next", tr("Contraseña nueva"), "new-password", `minlength="8" placeholder="${tr("Al menos 8 caracteres")}"`) + passField("repeat", tr("Repetí la contraseña nueva"), "new-password"), tr("Cambiar contraseña")),
+    async (fd) => {
+      if (fd.get("next") !== fd.get("repeat")) throw Error(tr("Las contraseñas nuevas no coinciden."));
+      await api("/api/password", { method: "POST", body: JSON.stringify({ current: fd.get("current"), next: fd.get("next") }) });
+      toast(tr("Contraseña cambiada"));
+    },
+  );
+}
+function emailModal() {
+  openModal(
+    me.email ? tr("Cambiar correo") : tr("Agregar correo"),
+    tr("TU CUENTA"),
+    accountForm(`<div class="field"><label for="acc-email">${tr("Correo nuevo")}</label><input id="acc-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="${tr("hola@ejemplo.com")}" required></div>${passField("password", tr("Tu contraseña"), "current-password")}`, tr("Guardar correo")),
+    async (fd) => {
+      const d = await api("/api/email", { method: "POST", body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }) });
+      me = d.user;
+      toast(d.emailSent ? tr("Te mandamos un enlace para confirmarlo") : me.canVerifyEmail ? tr("Correo guardado, pero no pudimos mandarte el enlace") : tr("Correo guardado"));
+      refreshPage();
+    },
+  );
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-account]");
+  if (!b) return;
+  const what = b.dataset.account;
+  if (what === "password") passwordModal();
+  if (what === "email") emailModal();
+  if (what === "later") {
+    try {
+      sessionStorage.setItem("bookish.verifyLater", me.id);
+    } catch {}
+    b.closest(".install-card")?.remove();
+  }
+  if (what === "resend") {
+    b.disabled = true;
+    try {
+      const d = await api("/api/email/resend", { method: "POST" });
+      toast(tr("Te mandamos el enlace a {email}", { email: d.email }));
+    } catch (err) {
+      toast(err.message);
+    }
+    b.disabled = false;
+  }
+});
 // ---- Instalar la app en el celu ----
 let installEvt = null;
 const isStandalone = () => (typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
@@ -2200,7 +2292,7 @@ window.addEventListener("appinstalled", () => {
 });
 syncInstallUi();
 // ---- App instalable (PWA) y botón "Actualizar" ----
-const APP_VERSION = "16";
+const APP_VERSION = "17";
 let swReg = null;
 function showUpdateBar() {
   if ($("#update-bar")) return;
