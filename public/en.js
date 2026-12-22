@@ -157,6 +157,8 @@ window.BOOKISH_EN = {
   "Cambiar {photo}": "Change {photo}",
   "Reportar {photo}": "Report {photo}",
   "Sacar {photo}": "Remove {photo}",
+  "Borrar {photo}": "Delete {photo}",
+  "Listo, quedó borrada": "Done, it's deleted",
   "Tu {photo}": "Your {photo}",
   "Tu {photo}. Movela arrastrando o con las flechas.": "Your {photo}. Drag it or use the arrow keys to move it.",
   Sacarla: "Remove it",

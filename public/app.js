@@ -2311,7 +2311,7 @@ const PHOTO = {
 };
 const photoName = (kind) => (kind === "avatar" ? tr("foto de perfil") : tr("banner"));
 const bannerImg = (u) => (u.banner ? `<img class="cover-img" src="${esc(u.banner)}" alt="">` : "");
-// Botón transparente encima de la foto o del banner propios: tocarlos abre directo la elección de archivo.
+// Botón transparente encima de la foto o del banner propios: tocarlos abre la elección de archivo o, si ya hay foto, las opciones.
 const photoButton = (kind) => `<button type="button" class="photo-tap photo-tap-${kind}" data-photo-edit="${kind}" aria-label="${tr("Cambiar {photo}", { photo: photoName(kind) })}">${kind === "banner" && !me.banner ? tr("Tocá para poner un banner") : ""}</button>`;
 // En el perfil de otra persona: reportar, y sacar la foto para quien administra.
 function photoMenu(p) {
@@ -2326,10 +2326,18 @@ function photoMenu(p) {
       .join(""),
   );
 }
-// En "Editar perfil": sacar la foto o el banner propios.
+// En "Editar perfil": borrar la foto o el banner propios.
 function photoRemovers() {
   const kinds = Object.keys(PHOTO).filter((k) => me[k]);
-  return kinds.length ? `<div class="photo-removers">${kinds.map((k) => `<button type="button" class="text-btn" data-photo-remove="${k}">${tr("Sacar {photo}", { photo: photoName(k) })}</button>`).join("")}</div>` : "";
+  return kinds.length ? `<div class="photo-removers">${kinds.map((k) => `<button type="button" class="text-btn" data-photo-remove="${k}">${tr("Borrar {photo}", { photo: photoName(k) })}</button>`).join("")}</div>` : "";
+}
+// Al tocar una foto que ya está: verla, cambiarla o borrarla.
+function photoModal(kind) {
+  openModal(
+    kind === "avatar" ? tr("Foto de perfil") : tr("Banner"),
+    tr("TU PERFIL"),
+    `<img class="photo-now photo-now-${kind}" src="${esc(me[kind])}" alt="${tr("Tu {photo}", { photo: photoName(kind) })}"><div class="modal-actions"><button type="button" class="button danger" data-photo-remove="${kind}">${ico.trash} ${tr("Borrar")}</button><button type="button" class="button primary" data-photo-edit="${kind}" data-photo-pick>${tr("Cambiar")}</button></div>`,
+  );
 }
 function pickPhoto(kind) {
   const input = document.createElement("input");
@@ -2451,7 +2459,7 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const d = b.dataset;
   try {
-    if (d.photoEdit) return pickPhoto(d.photoEdit);
+    if (d.photoEdit) return me[d.photoEdit] && !("photoPick" in d) ? photoModal(d.photoEdit) : pickPhoto(d.photoEdit);
     if (d.photoReport) return reportModal(d.photoReport, d.photoUser);
     if ("photoReports" in d) return await reportsModal();
     b.disabled = true;
@@ -2461,7 +2469,7 @@ document.addEventListener("click", async (e) => {
     if (d.photoKeep || "fromReports" in d) await reportsModal();
     else if (b.closest(".profile-form")) b.remove(); // sigue editando, sin perder lo que escribió
     else $("#modal").classList.remove("open");
-    if (d.photoRemove) toast(tr("Listo, la sacamos"));
+    if (d.photoRemove) toast(d.photoUser ? tr("Listo, la sacamos") : tr("Listo, quedó borrada"));
   } catch (err) {
     toast(err.message);
   }
@@ -2523,7 +2531,7 @@ window.addEventListener("appinstalled", () => {
 });
 syncInstallUi();
 // ---- App instalable (PWA) y botón "Actualizar" ----
-const APP_VERSION = "19";
+const APP_VERSION = "20";
 let swReg = null;
 function showUpdateBar() {
   if ($("#update-bar")) return;
