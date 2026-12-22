@@ -353,7 +353,7 @@ async function renderPageCore(page, keep) {
             html: postActivity(x),
           })),
         ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      root.innerHTML = `<div class="profile-cover">${avatar(me, "avatar profile-avatar")}<button class="button profile-edit" data-action="edit-profile">Editar perfil</button></div><div class="profile-headline"><div><h1>${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div></div><p class="profile-bio">${esc(p.bio) || "Sumá una pequeña bio para que la comunidad te conozca."}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> lecturas</span><span><strong data-count="${p.followers}">${p.followers}</strong> seguidores</span><span><strong data-count="${p.followingCount}">${p.followingCount}</strong> siguiendo</span><span><strong>${avg ? avg.toFixed(1) : "—"}</strong> promedio</span></div><div class="section-heading"><h2>Actividad</h2><button data-page="diary">Ver diario →</button></div>${items.length ? items.map((x) => x.html).join("") : empty("📖", "Todavía no hay actividad", "Tu perfil va a guardar tus lecturas y publicaciones.")}`;
+      root.innerHTML = `<div class="profile-cover">${avatar(me, "avatar profile-avatar")}<button class="button profile-edit" data-action="edit-profile">Editar perfil</button></div><div class="profile-headline"><div><h1>${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div></div><p class="profile-bio">${esc(p.bio) || "Sumá una pequeña bio para que la comunidad te conozca."}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> lecturas</span><span><strong data-count="${p.followers}">${p.followers}</strong> seguidores</span><span><strong data-count="${p.followingCount}">${p.followingCount}</strong> siguiendo</span><span><strong>${avg ? avg.toFixed(1) : "—"}</strong> promedio</span></div>${favoritesHtml(p.favorites, true)}<div class="section-heading"><h2>Actividad</h2><button data-page="diary">Ver diario →</button></div>${items.length ? items.map((x) => x.html).join("") : empty("📖", "Todavía no hay actividad", "Tu perfil va a guardar tus lecturas y publicaciones.")}`;
       root.insertAdjacentHTML("beforeend", `<div class="app-version"><span>Bookish v${APP_VERSION}</span><button class="text-btn" data-action="check-update">Buscar actualizaciones</button><button class="text-btn" data-action="logout">Cerrar sesión</button></div>`);
     } else if (page === "lists") {
       const d = await api("/api/lists?scope=" + listTab),
@@ -1287,6 +1287,118 @@ function editProfile() {
     },
   );
 }
+const FAV_MAX = 4;
+function favoritesHtml(favs = [], mine = false) {
+  if (!favs.length && !mine) return "";
+  const slots = favs.map((b) => `<div class="fav-slot">${cover(b.cover, b.title, bookRef(b))}</div>`);
+  if (mine)
+    while (slots.length < FAV_MAX) slots.push(`<button type="button" class="fav-slot fav-empty" data-action="edit-favorites" aria-label="Elegir un libro favorito">${ico.plus}</button>`);
+  return `<section class="favs"><div class="section-heading"><h2>Libros favoritos</h2>${mine ? `<button data-action="edit-favorites">${favs.length ? "Editar" : "Elegir"}</button>` : ""}</div><div class="fav-row">${slots.join("")}</div></section>`;
+}
+// Libros propios para sugerir como favoritos: primero los leídos con mejor puntaje, después el resto de la estantería.
+function favCandidates() {
+  const books = new Map(),
+    add = (b) => b.key && !books.has(b.key) && books.set(b.key, b);
+  myReadings
+    .filter((r) => r.finishedAt)
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+    .forEach((r) => add(bookOfReading(r)));
+  myShelf.filter((b) => b.ownership !== "wishlist").forEach((b) => add({ key: b.id, title: b.title, author: b.author, cover: b.cover }));
+  return [...books.values()];
+}
+async function editFavorites() {
+  let favs;
+  try {
+    favs = (await api("/api/profile")).profile.favorites;
+  } catch (err) {
+    toast(err.message);
+    return;
+  }
+  openModal(
+    "Tus 4 favoritos",
+    "TU PERFIL",
+    `<div class="fav-row" id="fav-slots"></div><div class="field"><label for="fav-q">Agregar un libro</label><input id="fav-q" type="search" placeholder="Buscá un título o autoría" autocomplete="off"></div><div id="fav-out" class="lb-out fav-out"></div><div class="modal-actions"><button type="button" class="button" data-close>Cancelar</button><button type="button" class="button primary" id="fav-save">Guardar favoritos</button></div>`,
+    async () => {},
+  );
+  const slots = $("#fav-slots"),
+    out = $("#fav-out"),
+    input = $("#fav-q"),
+    own = favCandidates(),
+    norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  let results = own,
+    note = own.length ? "" : "Escribí para buscar en Open Library.",
+    timer;
+  const draw = () => {
+    slots.innerHTML = Array.from({ length: FAV_MAX }, (_, i) => {
+      const b = favs[i];
+      if (!b) return `<div class="fav-slot fav-empty" aria-label="Lugar ${i + 1} libre">${i + 1}</div>`;
+      return `<div class="fav-slot">${cover(b.cover, b.title)}<button type="button" class="fav-rm" data-fav-rm="${i}" aria-label="Quitar ${esc(b.title)}">×</button><div class="lb-ctl"><button type="button" data-fav-move="${i}:-1" aria-label="Mover ${esc(b.title)} a la izquierda" ${i === 0 ? "disabled" : ""}>←</button><button type="button" data-fav-move="${i}:1" aria-label="Mover ${esc(b.title)} a la derecha" ${i === favs.length - 1 ? "disabled" : ""}>→</button></div></div>`;
+    }).join("");
+    out.innerHTML =
+      results
+        .map((b, i) => {
+          const on = favs.some((x) => x.key === b.key);
+          return `<button type="button" class="search-result lb-res ${on ? "added" : ""}" data-fav-pick="${i}" aria-pressed="${on}">${cover(b.cover, b.title)}<strong>${esc(b.title)}</strong><small>${esc(b.author)}</small><span class="lb-tick">${on ? "✓ Favorito" : "＋ Elegir"}</span></button>`;
+        })
+        .join("") + (note ? `<small class="quiet">${note}</small>` : "");
+  };
+  draw();
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const q = input.value.trim(),
+      mine = q ? own.filter((b) => norm(b.title + " " + b.author).includes(norm(q))) : own;
+    results = mine;
+    note = q.length < 2 ? "" : "Buscando…";
+    draw();
+    if (q.length < 2) return;
+    timer = setTimeout(async () => {
+      let found = [],
+        msg = "";
+      try {
+        const d = await fetch("https://openlibrary.org/search.json?q=" + encodeURIComponent(q) + "&limit=10&fields=key,title,author_name,cover_i").then((r) => r.json());
+        found = (d.docs || []).map((x) => ({ key: x.key, title: x.title || "Sin título", author: (x.author_name || []).slice(0, 2).join(", "), cover: x.cover_i ? `https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg` : "" }));
+      } catch {
+        msg = "No pudimos conectar con Open Library.";
+      }
+      if (input.value.trim() !== q) return;
+      results = [...mine, ...found.filter((b) => !mine.some((x) => x.key === b.key))];
+      note = msg || (results.length ? "" : "No encontramos títulos.");
+      draw();
+    }, 350);
+  });
+  slots.onclick = (e) => {
+    const rm = e.target.closest("[data-fav-rm]"),
+      mv = e.target.closest("[data-fav-move]");
+    if (rm) favs.splice(+rm.dataset.favRm, 1);
+    else if (mv) {
+      const [i, dir] = mv.dataset.favMove.split(":").map(Number);
+      [favs[i], favs[i + dir]] = [favs[i + dir], favs[i]];
+    } else return;
+    draw();
+  };
+  out.onclick = (e) => {
+    const pick = e.target.closest("[data-fav-pick]");
+    if (!pick) return;
+    const b = results[+pick.dataset.favPick],
+      i = favs.findIndex((x) => x.key === b.key);
+    if (i >= 0) favs.splice(i, 1);
+    else if (favs.length >= FAV_MAX) {
+      toast("Ya elegiste 4. Quitá uno para cambiarlo.");
+      return;
+    } else favs.push(b);
+    draw();
+  };
+  $("#fav-save").onclick = async () => {
+    try {
+      await api("/api/favorites", { method: "PUT", body: JSON.stringify({ books: favs }) });
+      $("#modal").classList.remove("open");
+      toast("Favoritos guardados");
+      refreshPage();
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+}
 const listFields = (l = {}) => `<div class="field"><label>Título</label><input name="title" required maxlength="100" value="${esc(l.title || "")}" placeholder="Ej. libros para un día lluvioso"></div><div class="field"><label>Descripción</label><textarea name="description" maxlength="500" placeholder="¿Qué tienen en común estos libros?">${esc(l.description || "")}</textarea></div><label class="check-row"><input type="checkbox" name="ranked" ${l.ranked ? "checked" : ""}> Numerar los libros (ranking)</label><label class="check-row"><input type="checkbox" name="public" ${l.public === false ? "" : "checked"}> Lista pública: la puede ver cualquier persona</label>`;
 function newList() {
   openModal(
@@ -1430,7 +1542,7 @@ function profileView(username) {
       openModal(
         p.displayName.toUpperCase(),
         "PERFIL LECTOR",
-        `<div class="profile-headline">${avatar(p)}<div style="flex:1;margin-left:10px"><h1 style="font-size:20px">${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div>${p.username === me.username ? "" : `<button class="button small ${p.following ? "" : "soft"}" data-follow="${esc(p.username)}">${p.following ? "Siguiendo" : "Seguir"}</button>`}</div><p class="profile-bio">${esc(p.bio || "Todavía no agregó una bio.")}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> lecturas</span><span><strong data-count="${p.followers}">${p.followers}</strong> seguidores</span></div><div class="section-heading"><h2>Actividad reciente</h2></div>${
+        `<div class="profile-headline">${avatar(p)}<div style="flex:1;margin-left:10px"><h1 style="font-size:20px">${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div>${p.username === me.username ? "" : `<button class="button small ${p.following ? "" : "soft"}" data-follow="${esc(p.username)}">${p.following ? "Siguiendo" : "Seguir"}</button>`}</div><p class="profile-bio">${esc(p.bio || "Todavía no agregó una bio.")}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> lecturas</span><span><strong data-count="${p.followers}">${p.followers}</strong> seguidores</span></div>${favoritesHtml(p.favorites)}<div class="section-heading"><h2>Actividad reciente</h2></div>${
           entries
             .slice(0, 8)
             .map((x) => x.html)
@@ -1660,6 +1772,7 @@ document.addEventListener("click", async (e) => {
   if (action === "find-book") searchBookModal({ label: "Buscá tu próximo libro", pick: (b) => bookPage(b) });
   if (action === "search-book") searchBookModal(shelfDest());
   if (action === "edit-profile") editProfile();
+  if (action === "edit-favorites") editFavorites();
   if (action === "new-list") newList();
   if (action === "check-update") checkUpdate(true);
   if (action === "install") installApp();
@@ -2031,7 +2144,7 @@ window.addEventListener("appinstalled", () => {
 });
 syncInstallUi();
 // ---- App instalable (PWA) y botón "Actualizar" ----
-const APP_VERSION = "15";
+const APP_VERSION = "16";
 let swReg = null;
 function showUpdateBar() {
   if ($("#update-bar")) return;

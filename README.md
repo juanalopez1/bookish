@@ -23,9 +23,11 @@ Las cuentas se comparten entre quienes usan la misma instancia del servidor. Par
 
 - Registro, inicio y cierre de sesión; contraseñas con hash scrypt.
 - Perfil público con nombre y bio editables.
+- Hasta 4 libros favoritos destacados en el perfil.
 - Buscar perfiles, seguir y dejar de seguir.
 - Feed de lecturas, likes y comentarios.
 - Diario con reseña, valoración de media a cinco estrellas, corazón para los libros que más te gustaron, fechas, formato y procedencia.
+- Tiempo de lectura al terminar un libro, y libros abandonados con página y motivo.
 - Estantería, libros sin leer y wishlist, con edición, estado físico y ubicación.
 - Listas con nombre y descripción.
 - Búsqueda de libros y portadas en Open Library.
