@@ -1,14 +1,39 @@
 {
   "name": "bookish",
-  "version": "0.1.0",
+  "version": "21.0.0",
   "private": true,
+  "type": "module",
   "description": "Tu diario lector y comunidad de libros",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --no-warnings test/worker.test.mjs",
-    "importar": "node scripts/importar-json.js"
+    "start": "tsx backend/local/server.ts",
+    "build": "vite build",
+    "typecheck": "tsc -p frontend && tsc -p backend",
+    "test": "npm run typecheck && tsx test/worker.test.ts",
+    "format": "prettier --write .",
+    "bump": "npm version major --no-git-tag-version",
+    "import": "tsx db/import-json.ts"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^1.6.5",
+    "hono": "^5.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@hono/node-server": "^2.1.13",
+    "@hono/swagger-ui": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }
