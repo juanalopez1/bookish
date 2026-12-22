@@ -5,11 +5,13 @@ import { Avatar, PersonName } from "../components/Avatar.tsx";
 import { Cover } from "../components/Cover.tsx";
 import { Empty } from "../components/Heading.tsx";
 import { Icon } from "../components/Icon.tsx";
+import { ShareButton } from "../components/ShareButton.tsx";
 import { AddBooksDialog, EditListDialog } from "../dialogs/ListDialogs.tsx";
 import { tr } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
 import { booksCount } from "../lib/books.ts";
 import { when, whenMid } from "../lib/dates.ts";
+import { addressOf } from "../state/address.ts";
 import { useApp, useMe } from "../state/app.ts";
 
 const keyOf = (b: Book) => b.key || b.id || b.title;
@@ -34,16 +36,6 @@ export function ListPage({ list: l }: { list: BookList }) {
     const order = l.books.map(keyOf);
     [order[i], order[i + step]] = [order[i + step], order[i]];
     return run("PATCH", path, { order });
-  };
-  const share = async () => {
-    const url = location.origin + "/#lista-" + l.id;
-    if (navigator.share) return navigator.share({ title: tr("Lista en Bookish"), url }).catch(() => {});
-    try {
-      await navigator.clipboard?.writeText(url);
-      toast(tr("Link copiado"));
-    } catch (e) {
-      toast(errorText(e));
-    }
   };
   const addBooks = () => openModal(<AddBooksDialog list={l} />);
   return (
@@ -79,9 +71,11 @@ export function ListPage({ list: l }: { list: BookList }) {
           <button className="chip-btn" onClick={() => document.getElementById("list-comments")?.scrollIntoView()}>
             <Icon name="comment" /> {l.comments.length}
           </button>
-          <button className="chip-btn" onClick={share}>
-            {tr("Compartir")}
-          </button>
+          <ShareButton
+            className="chip-btn"
+            title={tr("Lista en Bookish")}
+            address={addressOf({ page: "list", listId: l.id, username: "" })}
+          />
           {l.mine && (
             <>
               <button className="chip-btn" onClick={addBooks}>

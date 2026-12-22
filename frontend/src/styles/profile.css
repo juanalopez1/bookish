@@ -23,6 +23,8 @@
 }
 .profile-headline {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: space-between;
   align-items: start;
 }
@@ -31,6 +33,7 @@
     600 25px "Playfair Display",
     serif;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .profile-handle {
   color: var(--muted);

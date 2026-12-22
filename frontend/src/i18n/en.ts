@@ -362,6 +362,7 @@ export const EN: Record<string, string> = {
   "No encontramos personas con ese nombre.": "We couldn't find anyone with that name.",
   "TU PERFIL": "YOUR PROFILE",
   "← Volver": "← Back",
+  "{name} en Bookish": "{name} on Bookish",
   "Editar perfil": "Edit profile",
   "Sumá una pequeña bio para que la comunidad te conozca.": "Add a short bio so the community can get to know you.",
   "Todavía no agregó una bio.": "No bio yet.",

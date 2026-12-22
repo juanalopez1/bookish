@@ -8,8 +8,10 @@ import { Favorites } from "../components/Favorites.tsx";
 import { FollowButton } from "../components/FollowButton.tsx";
 import { SectionHeading } from "../components/Heading.tsx";
 import { Banner, PhotoMenu } from "../components/ProfilePhotos.tsx";
+import { ShareButton } from "../components/ShareButton.tsx";
 import { tr } from "../i18n/index.tsx";
 import { booksCount } from "../lib/books.ts";
+import { addressOf } from "../state/address.ts";
 import { useApp } from "../state/app.ts";
 
 export function PersonPage({ data: { profile, readings, posts, lists } }: { data: ProfileData }) {
@@ -42,6 +44,11 @@ export function PersonPage({ data: { profile, readings, posts, lists } }: { data
         </div>
         <div className="profile-actions">
           <FollowButton user={profile} />
+          <ShareButton
+            className="button small"
+            title={tr("{name} en Bookish", { name: profile.displayName })}
+            address={addressOf({ page: "profile", listId: "", username: profile.username })}
+          />
           <PhotoMenu user={profile} />
         </div>
       </div>

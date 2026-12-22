@@ -7,11 +7,13 @@ import { Favorites } from "../components/Favorites.tsx";
 import { Empty, SectionHeading } from "../components/Heading.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { Banner, PhotoButton } from "../components/ProfilePhotos.tsx";
+import { ShareButton } from "../components/ShareButton.tsx";
 import { EditProfileDialog } from "../dialogs/EditProfileDialog.tsx";
 import { loadReports, ReportsDialog } from "../dialogs/PhotoDialogs.tsx";
 import { tr } from "../i18n/index.tsx";
 import { errorText } from "../lib/api.ts";
 import { decimal } from "../lib/dates.ts";
+import { addressOf } from "../state/address.ts";
 import { useApp, useMe } from "../state/app.ts";
 
 export function ProfilePage({ data: { profile, readings, posts } }: { data: ProfileData }) {
@@ -56,6 +58,13 @@ export function ProfilePage({ data: { profile, readings, posts } }: { data: Prof
         <div>
           <h1>{profile.displayName}</h1>
           <div className="profile-handle">@{profile.username}</div>
+        </div>
+        <div className="profile-actions">
+          <ShareButton
+            className="button small"
+            title={tr("{name} en Bookish", { name: profile.displayName })}
+            address={addressOf({ page: "profile", listId: "", username: profile.username })}
+          />
         </div>
       </div>
       <p className="profile-bio">{profile.bio || tr("Sumá una pequeña bio para que la comunidad te conozca.")}</p>

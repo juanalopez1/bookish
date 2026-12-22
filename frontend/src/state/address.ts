@@ -13,7 +13,7 @@ export const FIRST_PAGE: PageRequest = { page: "home", listTab: "mine", listId: 
 let lastKey = 0;
 export const newKey = () => (lastKey = Math.max(lastKey + 1, Date.now()));
 
-function addressOf({ page, listId, username }: PageRequest) {
+export function addressOf({ page, listId, username }: Pick<PageRequest, "page" | "listId" | "username">) {
   if (page === "profile" || page === "person") return "#perfil-" + encodeURIComponent(username);
   if (page === "list") return "#lista-" + encodeURIComponent(listId);
   return "";
