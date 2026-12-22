@@ -1,0 +1,16 @@
+/* Todos los estilos. El orden importa: si dos reglas chocan, gana la última. */
+@import "./global.css"; /* colores, letras, botones y ventanas: lo que se usa en toda la app */
+@import "./layout.css";
+@import "./search.css";
+@import "./cards.css";
+@import "./reading-form.css";
+@import "./library.css";
+@import "./home.css";
+@import "./book-sheet.css";
+@import "./lists.css";
+@import "./profile.css";
+@import "./photos.css";
+@import "./install.css";
+@import "./settings.css";
+@import "./auth.css";
+@import "./dark.css";

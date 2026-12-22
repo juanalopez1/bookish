@@ -1,0 +1,74 @@
+/* Modo nocturno: las mismas variables con otros valores (theme.ts pone data-theme). */
+
+:root[data-theme="dark"] {
+  --bg: #161b17;
+  --card: #1f2620;
+  --ink: #e8ece4;
+  --muted: #a5afa2;
+  --line: #323b33;
+  --rose: #a5c0a8;
+  --rose-soft: #2b372e;
+  --sage: #8aa38c;
+  --sage-soft: #2b372e;
+  --lav-soft: #283029;
+  --gold: #e0b970;
+  --shadow: 0 10px 30px #0006;
+  --on-rose: #16201a;
+  --rose-hover: #b7cfba;
+  --tint: #283029;
+  --glass: #1f2620ee;
+  --avatar: #38473b;
+  --inverse: #39443b;
+  --line-strong: #434e45;
+  --dash: #566357;
+  --text-warm: #b9c0b4;
+  --text-soft: #c8cfc4;
+  --green-ink: #b4cdb7;
+  --green-deep: #bfd6c1;
+  --danger: #e69a90;
+  --danger-line: #5b3b37;
+  --heart: #e5776e;
+  --star-off: #4a544b;
+  color-scheme: dark;
+}
+[data-theme="dark"] .modal-backdrop {
+  background: #0009;
+}
+[data-theme="dark"] .auth-art {
+  background: #1c241e;
+}
+[data-theme="dark"] .tag.fmt-paper {
+  background: #3d3422;
+  color: #e6d0a4;
+}
+[data-theme="dark"] .tag.fmt-ebook {
+  background: #26364a;
+  color: #b5cde6;
+}
+[data-theme="dark"] .tag.fmt-audio {
+  background: #1f3d38;
+  color: #a5d6cc;
+}
+[data-theme="dark"] .tag.t-read {
+  background: #2a4130;
+  color: #b9dabd;
+}
+[data-theme="dark"] .tag.t-unread {
+  background: #323a33;
+  color: #c3cabf;
+}
+[data-theme="dark"] .tag.t-lent {
+  background: #47331c;
+  color: #eec48f;
+}
+[data-theme="dark"] .tag.t-left {
+  background: #432f27;
+  color: #e6bfae;
+}
+[data-theme="dark"] .left-span {
+  color: #d9ae9b;
+}
+[data-theme="dark"] .mobile-nav .add-fab {
+  background: var(--rose);
+  color: var(--on-rose);
+}

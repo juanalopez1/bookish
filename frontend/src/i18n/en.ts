@@ -2,7 +2,7 @@
    La clave es el texto en español tal como está en el código. Si falta alguno, se muestra en español.
    Lo que va entre llaves ({n}, {title}…) se reemplaza y tiene que quedar igual.
    Para ver qué falta: npm test */
-window.BOOKISH_EN = {
+export const EN: Record<string, string> = {
   // Avisos generales
   "Algo salió mal.": "Something went wrong.",
   "Uy, algo pasó": "Oops, something happened",
@@ -71,7 +71,8 @@ window.BOOKISH_EN = {
   "TU VIDA, EN LIBROS": "YOUR LIFE, IN BOOKS",
   "Hay lugar para": "There's room for",
   "otra historia.": "another story.",
-  "Guardá tus lecturas, encontrá gente con tus mismos libros y compartí lo que te hizo sentir cada página.": "Keep track of your reading, find people with the same books and share how every page made you feel.",
+  "Guardá tus lecturas, encontrá gente con tus mismos libros y compartí lo que te hizo sentir cada página.":
+    "Keep track of your reading, find people with the same books and share how every page made you feel.",
   "Iniciar sesión": "Log in",
   "Crear cuenta": "Sign up",
   "¿Cómo te llamamos?": "What should we call you?",
@@ -115,7 +116,8 @@ window.BOOKISH_EN = {
   "No pudimos confirmar tu correo": "We couldn't confirm your email",
   "Iniciá sesión para seguir.": "Log in to continue.",
   "Confirmá tu correo": "Confirm your email",
-  "Queremos saber que {email} es tuyo. Si ya te llegó nuestro correo, abrí el enlace. Si no, pedilo acá.": "We want to make sure {email} is yours. If you already got our email, open the link. If not, request it here.",
+  "Queremos saber que {email} es tuyo. Si ya te llegó nuestro correo, abrí el enlace. Si no, pedilo acá.":
+    "We want to make sure {email} is yours. If you already got our email, open the link. If not, request it here.",
   "Mandarme el enlace": "Send me the link",
   "Cambiar correo": "Change email",
   "Agregar correo": "Add email",
@@ -128,7 +130,8 @@ window.BOOKISH_EN = {
   "Todavía no agregaste un correo": "You haven't added an email yet",
   Confirmado: "Confirmed",
   "Sin confirmar": "Not confirmed",
-  "Falta confirmar {email}. Hasta entonces seguís con el correo de arriba.": "{email} still needs confirming. Until then, you keep the email above.",
+  "Falta confirmar {email}. Hasta entonces seguís con el correo de arriba.":
+    "{email} still needs confirming. Until then, you keep the email above.",
   "Cambiar contraseña": "Change password",
   "Al cambiarla se cierra tu sesión en los demás dispositivos.": "Changing it logs you out on your other devices.",
   "Tu contraseña": "Your password",
@@ -142,11 +145,13 @@ window.BOOKISH_EN = {
   "¿Olvidaste tu contraseña?": "Forgot your password?",
   "Elegí una contraseña nueva": "Choose a new password",
   "Te mandamos un enlace por correo para que elijas otra.": "We'll email you a link so you can choose another one.",
-  "Al guardarla entrás a tu cuenta y se cierra la sesión en tus otros dispositivos.": "Saving it logs you in here and logs you out on your other devices.",
+  "Al guardarla entrás a tu cuenta y se cierra la sesión en tus otros dispositivos.":
+    "Saving it logs you in here and logs you out on your other devices.",
   "Guardar y entrar": "Save and log in",
   "← Volver a iniciar sesión": "← Back to log in",
   "Revisá tu correo": "Check your email",
-  "Si hay una cuenta con ese dato, te mandamos un enlace que dura 1 hora. Si no lo ves en unos minutos, fijate en spam o pedí otro.": "If there's an account with those details, we sent you a link that lasts 1 hour. If you don't see it in a few minutes, check your spam or request another one.",
+  "Si hay una cuenta con ese dato, te mandamos un enlace que dura 1 hora. Si no lo ves en unos minutos, fijate en spam o pedí otro.":
+    "If there's an account with those details, we sent you a link that lasts 1 hour. If you don't see it in a few minutes, check your spam or request another one.",
   "Las contraseñas no coinciden.": "The passwords don't match.",
 
   // Foto de perfil y banner
@@ -165,7 +170,8 @@ window.BOOKISH_EN = {
   Reportar: "Report",
   Acercar: "Zoom",
   "Tocá para poner un banner": "Tap to add a banner",
-  "La ven las demás personas de Bookish. Antes de publicarla pasa por un filtro automático que rechaza fotos ofensivas.": "Other people on Bookish can see it. Before it's posted, an automatic filter checks it and rejects offensive photos.",
+  "La ven las demás personas de Bookish. Antes de publicarla pasa por un filtro automático que rechaza fotos ofensivas.":
+    "Other people on Bookish can see it. Before it's posted, an automatic filter checks it and rejects offensive photos.",
   "No pudimos abrir esa foto. Probá con otra.": "We couldn't open that photo. Try another one.",
   "Encuadrá tu foto": "Position your photo",
   "Encuadrá tu banner": "Position your banner",
@@ -173,7 +179,8 @@ window.BOOKISH_EN = {
   "Revisando la foto…": "Checking the photo…",
   "Foto de perfil actualizada": "Profile photo updated",
   "Banner actualizado": "Banner updated",
-  "Vamos a revisarla. La otra persona no se entera de quién la reportó.": "We'll review it. The other person won't know who reported it.",
+  "Vamos a revisarla. La otra persona no se entera de quién la reportó.":
+    "We'll review it. The other person won't know who reported it.",
   "¿Qué tiene de malo? (opcional)": "What's wrong with it? (optional)",
   "Gracias, ya nos llegó tu reporte": "Thanks, we got your report",
   "Fotos reportadas": "Reported photos",
@@ -210,7 +217,8 @@ window.BOOKISH_EN = {
   "Encontrar lectoras": "Find readers",
   "Encontrar gente": "Find people",
   "Tu feed está listo para llenarse": "Your feed is ready to fill up",
-  "Seguí a gente lectora para ver qué están leyendo, sus reseñas y publicaciones.": "Follow other readers to see what they're reading, their reviews and their posts.",
+  "Seguí a gente lectora para ver qué están leyendo, sus reseñas y publicaciones.":
+    "Follow other readers to see what they're reading, their reviews and their posts.",
   "¿Qué libro vas a leer?": "What are you going to read?",
   "Buscalo y empezá a guardar tus frases mientras leés.": "Find it and start saving quotes as you read.",
   "Buscar un libro": "Find a book",
@@ -228,7 +236,8 @@ window.BOOKISH_EN = {
   Siguiendo: "Following",
   "Dejaste de seguir": "Unfollowed",
   "Ahora seguís a @{user}": "You're now following @{user}",
-  "Todavía no hay más personas. Invitá a tus amistades a sumarse.": "No one else here yet. Invite your friends to join.",
+  "Todavía no hay más personas. Invitá a tus amistades a sumarse.":
+    "No one else here yet. Invite your friends to join.",
   "{n} lecturas": "{n} reads",
   "{n} seguidores": "{n} followers",
   "última frase en la pág. {n}": "last quote on p. {n}",
@@ -397,10 +406,12 @@ window.BOOKISH_EN = {
   Populares: "Popular",
   "Todavía no tenés listas": "You don't have any lists yet",
   "Todavía no tenés listas.": "You don't have any lists yet.",
-  "Armá una para tus favoritos, un mood o una pila de pendientes.": "Make one for your favorites, a mood or your to-read pile.",
+  "Armá una para tus favoritos, un mood o una pila de pendientes.":
+    "Make one for your favorites, a mood or your to-read pile.",
   "＋ Crear mi primera lista": "＋ Create my first list",
   "Nadie de tu gente armó listas todavía": "No one you follow has made a list yet",
-  "Cuando las personas que seguís creen listas públicas, aparecen acá.": "When people you follow create public lists, they'll show up here.",
+  "Cuando las personas que seguís creen listas públicas, aparecen acá.":
+    "When people you follow create public lists, they'll show up here.",
   "Todavía no hay listas públicas": "No public lists yet",
   "Sé la primera persona en compartir una.": "Be the first to share one.",
   "← Listas": "← Lists",
@@ -456,7 +467,8 @@ window.BOOKISH_EN = {
   "Buscá el título o la autora…": "Search for the title or author…",
   "Tu nota": "Your note",
   "La frase": "The quote",
-  "Una idea, una recomendación, algo que te quedó resonando…": "An idea, a recommendation, something that stayed with you…",
+  "Una idea, una recomendación, algo que te quedó resonando…":
+    "An idea, a recommendation, something that stayed with you…",
   "Escribí la frase tal como aparece en el libro…": "Write the quote exactly as it appears in the book…",
   "Elegí el libro al que pertenece la frase.": "Choose the book the quote is from.",
   "Frase compartida ✨": "Quote shared ✨",
@@ -510,7 +522,8 @@ window.BOOKISH_EN = {
   "Fechas · hoy por defecto": "Dates · today by default",
   Empecé: "Started",
   "Lo dejé": "Stopped",
-  "Si no elegís nada, se guarda con la fecha de hoy. Si te olvidaste de marcarlo en su momento, cambiá el día en que lo terminaste.": "If you don't pick anything, today's date is saved. If you forgot to log it at the time, change the day you finished it.",
+  "Si no elegís nada, se guarda con la fecha de hoy. Si te olvidaste de marcarlo en su momento, cambiá el día en que lo terminaste.":
+    "If you don't pick anything, today's date is saved. If you forgot to log it at the time, change the day you finished it.",
   "Más detalles": "More details",
   "¿De dónde?": "Where from?",
   "Lo tengo": "I own it",
@@ -524,7 +537,8 @@ window.BOOKISH_EN = {
   "¡A leer! Empezás de cero, desde hoy": "Happy reading! Starting fresh from today",
   "¡A leer! Lo pasamos a “Leyendo ahora”": "Happy reading! We moved it to “Reading now”",
   "Volvió a “Leyendo ahora”": "Back in “Reading now”",
-  "¿Borrar esta lectura? También se borran sus me gusta y comentarios.": "Delete this read? Its likes and comments will be deleted too.",
+  "¿Borrar esta lectura? También se borran sus me gusta y comentarios.":
+    "Delete this read? Its likes and comments will be deleted too.",
   "Lectura borrada": "Read deleted",
   "¡Terminaste el libro!": "You finished the book!",
   "Del {start} al {end}": "From {start} to {end}",
@@ -532,7 +546,8 @@ window.BOOKISH_EN = {
   // Ficha del libro
   "FICHA DEL LIBRO": "BOOK DETAILS",
   "Cargando ficha…": "Loading details…",
-  "Promedio calculado solo con las puntuaciones de Bookish. No incluye otras plataformas.": "Average based only on Bookish ratings. Other platforms aren't included.",
+  "Promedio calculado solo con las puntuaciones de Bookish. No incluye otras plataformas.":
+    "Average based only on Bookish ratings. Other platforms aren't included.",
   "{n} puntuación en Bookish ⓘ": "{n} rating on Bookish ⓘ",
   "{n} puntuaciones en Bookish ⓘ": "{n} ratings on Bookish ⓘ",
   "Todavía sin puntuaciones en Bookish ⓘ": "No ratings on Bookish yet ⓘ",
@@ -551,7 +566,6 @@ window.BOOKISH_EN = {
   Leyendo: "Reading",
   "No la tengo": "I don't own it",
   "Agregar a lista": "Add to a list",
-  "＋ Nueva lista": "＋ New list",
   "Tu diario de este libro": "Your diary for this book",
   "Empezaste a leerlo": "You started reading it",
   "Lo terminaste": "You finished it",
@@ -560,8 +574,10 @@ window.BOOKISH_EN = {
   "Todavía no hay reseñas de este libro.": "No reviews of this book yet.",
   "Lectura registrada con tu puntuación": "Read logged with your rating",
   "Lectura registrada con tu corazón": "Read logged with your heart",
-  "Lo tenés como abandonado. Tocá «Empezar de nuevo» cuando quieras volver.": "You marked it as stopped. Tap “Start again” whenever you want to go back.",
-  "Ya empezaste este libro. Podés cambiarlo editando tu lectura.": "You already started this book. You can change that by editing your read.",
+  "Lo tenés como abandonado. Tocá «Empezar de nuevo» cuando quieras volver.":
+    "You marked it as stopped. Tap “Start again” whenever you want to go back.",
+  "Ya empezaste este libro. Podés cambiarlo editando tu lectura.":
+    "You already started this book. You can change that by editing your read.",
   "Ya lo tenés en tu estantería.": "It's already on your shelf.",
   "Ya lo leíste. ¿Empezar una relectura?": "You've already read it. Start a reread?",
 
@@ -577,7 +593,8 @@ window.BOOKISH_EN = {
   "Libro agregado a tu estantería": "Book added to your shelf",
   "Encontrá un libro": "Find a book",
   "CATÁLOGO ABIERTO": "OPEN CATALOG",
-  "Buscamos en Open Library para que encuentres la ficha correcta.": "We search Open Library so you can find the right book.",
+  "Buscamos en Open Library para que encuentres la ficha correcta.":
+    "We search Open Library so you can find the right book.",
   "Título o autora…": "Title or author…",
   "¿No aparece?": "Can't find it?",
   "Agregar título manualmente": "Add a title by hand",
@@ -597,11 +614,13 @@ window.BOOKISH_EN = {
   // Instalar y actualizar
   "Instalar app": "Install app",
   "Instalá Bookish en tu celu": "Install Bookish on your phone",
-  "Se instala desde el navegador: sin tienda, sin descargas raras y sin permisos extra. Queda en tu pantalla de inicio como cualquier app.": "It installs from the browser: no store, no odd downloads and no extra permissions. It sits on your home screen like any other app.",
+  "Se instala desde el navegador: sin tienda, sin descargas raras y sin permisos extra. Queda en tu pantalla de inicio como cualquier app.":
+    "It installs from the browser: no store, no odd downloads and no extra permissions. It sits on your home screen like any other app.",
   Instalar: "Install",
   "Cómo instalar": "How to install",
   "Ahora no": "Not now",
-  "Cuando quieras, la instalás desde el menú de tu cuenta.": "You can install it from your account menu whenever you like.",
+  "Cuando quieras, la instalás desde el menú de tu cuenta.":
+    "You can install it from your account menu whenever you like.",
   "Instalar Bookish": "Install Bookish",
   "EN TU IPHONE O IPAD": "ON YOUR IPHONE OR IPAD",
   "Abrí Bookish en": "Open Bookish in",
@@ -611,8 +630,10 @@ window.BOOKISH_EN = {
   "Agregar a pantalla de inicio": "Add to Home Screen",
   Tocá: "Tap",
   "¡Listo! Bookish queda como un ícono más.": "Done! Bookish is now one of your icons.",
-  "Es una app web: no pasa por la App Store ni pide permisos del teléfono.": "It's a web app: it doesn't go through the App Store or ask for phone permissions.",
-  "Tu navegador no permite instalarla desde acá. Probá con Chrome.": "Your browser can't install it from here. Try Chrome.",
+  "Es una app web: no pasa por la App Store ni pide permisos del teléfono.":
+    "It's a web app: it doesn't go through the App Store or ask for phone permissions.",
+  "Tu navegador no permite instalarla desde acá. Probá con Chrome.":
+    "Your browser can't install it from here. Try Chrome.",
   "¡Bookish quedó instalada!": "Bookish is installed!",
   "Hay una versión nueva de Bookish": "There's a new version of Bookish",
   Actualizar: "Update",
@@ -626,15 +647,18 @@ window.BOOKISH_EN = {
   // Mensajes que manda el servidor
   "Ese correo ya lo usa otra cuenta.": "Another account already uses that email.",
   "Ese ya es tu correo.": "That's already your email.",
-  "Este enlace ya se usó o venció. Pedí uno nuevo desde Configuración.": "This link was already used or has expired. Request a new one from Settings.",
+  "Este enlace ya se usó o venció. Pedí uno nuevo desde Configuración.":
+    "This link was already used or has expired. Request a new one from Settings.",
   "La contraseña actual no es correcta.": "The current password isn't right.",
   "La contraseña no es correcta.": "The password isn't right.",
   "La contraseña nueva debe tener al menos 8 caracteres.": "The new password must be at least 8 characters.",
-  "La contraseña nueva tiene que ser distinta de la actual.": "The new password must be different from the current one.",
+  "La contraseña nueva tiene que ser distinta de la actual.":
+    "The new password must be different from the current one.",
   "No pudimos mandar el correo. Probá de nuevo en un rato.": "We couldn't send the email. Try again in a while.",
   "No tenés ningún correo para confirmar.": "You don't have an email to confirm.",
   "Recién te mandamos uno. Esperá un minuto y probá de nuevo.": "We just sent you one. Wait a minute and try again.",
-  "Todavía no se puede cambiar un correo verificado. Probá más adelante.": "A verified email can't be changed yet. Try again later.",
+  "Todavía no se puede cambiar un correo verificado. Probá más adelante.":
+    "A verified email can't be changed yet. Try again later.",
   "Todavía no se pueden mandar correos. Probá más adelante.": "Emails can't be sent yet. Try again later.",
   "Ya pediste varios correos hoy. Probá de nuevo mañana.": "You've requested several emails today. Try again tomorrow.",
   "Escribí tu usuario o tu email.": "Enter your username or email.",
@@ -643,7 +667,8 @@ window.BOOKISH_EN = {
   "Esa foto ya no está.": "That photo is no longer there.",
   "Esa persona ya cambió la foto.": "That person already changed the photo.",
   "No encontramos esa foto.": "We couldn't find that photo.",
-  "No podemos publicar esa foto porque puede resultar ofensiva. Elegí otra.": "We can't post that photo because it may be offensive. Choose another one.",
+  "No podemos publicar esa foto porque puede resultar ofensiva. Elegí otra.":
+    "We can't post that photo because it may be offensive. Choose another one.",
   "No podés sacar esa foto.": "You can't remove that photo.",
   "No pudimos leer esa foto.": "We couldn't read that photo.",
   "No pudimos revisar la foto. Probá de nuevo en un rato.": "We couldn't check the photo. Try again in a while.",
@@ -654,7 +679,8 @@ window.BOOKISH_EN = {
   "Ya probaste muchas fotos hoy. Volvé a intentar mañana.": "You've tried a lot of photos today. Try again tomorrow.",
   "Hay mucha actividad en este momento. Probá de nuevo.": "Things are busy right now. Please try again.",
   "Algo salió mal. Probá de nuevo.": "Something went wrong. Please try again.",
-  "El usuario debe tener 3 a 20 caracteres (letras, números o _).": "The username must be 3 to 20 characters (letters, numbers or _).",
+  "El usuario debe tener 3 a 20 caracteres (letras, números o _).":
+    "The username must be 3 to 20 characters (letters, numbers or _).",
   "Ingresá un email válido.": "Enter a valid email.",
   "La contraseña debe tener al menos 8 caracteres.": "The password must be at least 8 characters.",
   "Ese usuario o email ya está registrado.": "That username or email is already registered.",
@@ -671,7 +697,8 @@ window.BOOKISH_EN = {
   "Escribí algo antes de guardar.": "Write something before saving.",
   "Escribí algo antes de comentar.": "Write something before commenting.",
   "Escribí un comentario.": "Write a comment.",
-  "La fecha en que lo dejaste no puede ser anterior a la de inicio.": "The date you stopped can't be before the start date.",
+  "La fecha en que lo dejaste no puede ser anterior a la de inicio.":
+    "The date you stopped can't be before the start date.",
   "La fecha de fin no puede ser anterior a la de inicio.": "The end date can't be before the start date.",
   "No encontramos esa lectura.": "We couldn't find that read.",
   "La lista necesita un título.": "The list needs a title.",

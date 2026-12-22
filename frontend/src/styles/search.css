@@ -1,0 +1,179 @@
+/* La barra de arriba y los resultados de libros y personas. */
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 20px;
+}
+.search-bar input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  padding: 11px 13px;
+  font-size: 12px;
+  outline: none;
+}
+.results-row {
+  display: flex;
+  gap: 12px;
+  overflow: auto;
+  padding: 4px 2px 13px;
+}
+.search-result {
+  width: 105px;
+  flex: 0 0 105px;
+  cursor: pointer;
+}
+.search-result .book-cover {
+  width: 72px;
+  height: 102px;
+  margin-bottom: 7px;
+}
+.search-result strong {
+  font:
+    600 10px/1.3 "Playfair Display",
+    serif;
+  display: block;
+}
+.search-result small {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+}
+.discover-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 2px;
+}
+.discover-result .avatar {
+  width: 40px;
+  height: 40px;
+}
+.discover-info {
+  flex: 1;
+}
+.discover-info strong {
+  font-size: 12px;
+}
+.discover-info small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+/* Buscador global */
+.topsearch {
+  position: relative;
+  max-width: 730px;
+  margin: 0 auto;
+  padding: 22px 43px 0;
+}
+.topsearch input {
+  width: 100%;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+  min-height: 44px;
+  outline: none;
+}
+.topsearch input:focus {
+  border-color: var(--rose);
+}
+.search-drop {
+  display: none;
+  position: absolute;
+  left: 43px;
+  right: 43px;
+  top: 72px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px #26332a22;
+  z-index: 30;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 8px;
+}
+.search-drop.open {
+  display: block;
+}
+.g-title {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 8px 10px 4px;
+}
+.g-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  min-height: 44px;
+  color: var(--ink);
+}
+.g-item:hover {
+  background: var(--tint);
+}
+.g-item .book-cover {
+  width: 30px;
+  height: 44px;
+  box-shadow: none;
+}
+.g-item strong {
+  display: block;
+  font-size: 13px;
+}
+.g-item small {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .topsearch {
+    padding: 14px 18px 0;
+  }
+  .search-drop {
+    left: 18px;
+    right: 18px;
+    top: 62px;
+  }
+}
+.pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* Botón Agregar */
+.topsearch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.topsearch input {
+  flex: 1;
+  width: auto;
+}
+.topsearch .add-menu {
+  top: calc(100% + 8px);
+}
+@media (max-width: 700px) {
+  .topsearch .add-wrap {
+    display: none;
+  }
+}
+.search-drop.open {
+  animation: menuIn 0.2s var(--ease);
+  transform-origin: top right;
+}

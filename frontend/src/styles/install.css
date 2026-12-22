@@ -1,0 +1,115 @@
+/* Tarjeta para instalar la app y barra de "Hay una versión nueva". */
+
+.update-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 16px;
+  padding: 10px 12px 10px 18px;
+  box-shadow: 0 12px 34px #2b312b55;
+  max-width: calc(100vw - 24px);
+  animation: fadeUp 0.45s var(--ease);
+}
+.update-bar .button {
+  min-height: 42px;
+}
+.update-bar .text-btn {
+  color: #d9e2d6;
+}
+@media (max-width: 700px) {
+  .update-bar {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .update-bar {
+    animation: none;
+  }
+}
+.install-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: var(--rose-soft);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  margin: 0 0 22px;
+}
+.install-icon img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px #2b312b26;
+}
+.install-copy strong {
+  font:
+    600 16px "Playfair Display",
+    Georgia,
+    serif;
+}
+.install-copy p {
+  margin: 6px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.install-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.install-btn {
+  width: 100%;
+  margin: 8px 0 0;
+  min-height: 40px;
+}
+.install-btn[hidden] {
+  display: none;
+}
+.ios-steps {
+  list-style: none;
+  margin: 4px 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ios-steps li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  line-height: 1.45;
+}
+.ios-steps li > span {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--rose);
+  color: var(--on-rose);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+.ios-steps .ico {
+  vertical-align: middle;
+  color: var(--rose);
+}
+@media (max-width: 700px) {
+  .install-card {
+    padding: 16px;
+  }
+}

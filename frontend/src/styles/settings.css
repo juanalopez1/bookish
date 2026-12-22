@@ -1,0 +1,127 @@
+/* Configuración: apariencia, idioma, correo y contraseña. */
+
+.acct-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+.acct-item small {
+  color: var(--muted);
+  margin-left: 4px;
+}
+.acct-item.out {
+  color: var(--danger);
+  margin-top: 8px;
+}
+/* Configuración: cuenta */
+.acc-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 0 18px;
+}
+.acc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+}
+.acc-row + .acc-row {
+  border-top: 1px solid var(--line);
+}
+.acc-copy {
+  min-width: 0;
+}
+.acc-copy strong {
+  font-size: 14px;
+}
+.acc-copy p,
+.acc-text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.acc-value {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.acc-mail {
+  overflow-wrap: anywhere;
+}
+.acc-tag {
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.acc-tag.ok {
+  background: var(--sage-soft);
+  color: var(--rose);
+}
+.acc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.acc-actions .button {
+  min-height: 44px;
+}
+@media (max-width: 700px) {
+  .acc-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .acc-actions {
+    justify-content: flex-start;
+  }
+}
+.set-block,
+.acc-section {
+  margin: 0 0 28px;
+}
+.acc-section .bk-section {
+  margin: 0 0 10px;
+}
+.set-block h2 {
+  font:
+    600 18px "Playfair Display",
+    serif;
+  margin: 0 0 10px;
+}
+.set-block .hint {
+  margin: 8px 0 0;
+}
+.set-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.set-block .segmented {
+  margin-bottom: 0;
+}
+.set-block .segmented span {
+  min-height: 44px;
+  font-size: 13px;
+}

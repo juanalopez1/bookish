@@ -1,8 +1,8 @@
-/* Bookish · service worker
-   Para publicar una versión nueva: node subir-version.js  (sube VERSION acá y en app.js / index.html) */
-const VERSION = "20";
+// Service worker: guarda la app en el dispositivo para que abra sin conexión y avisa cuando hay una versión nueva.
+// Va en JavaScript porque el navegador lo lee tal cual. La versión y los archivos los completa vite.config.ts al publicar.
+const VERSION = "__APP_VERSION__";
 const CACHE = "bookish-" + VERSION;
-const SHELL = ["/", "/manifest.webmanifest", "/style.css?v=" + VERSION, "/prefs.js?v=" + VERSION, "/en.js?v=" + VERSION, "/app.js?v=" + VERSION, "/icons/icon-192.png", "/icons/icon-512.png"];
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", ...["__BUILT_FILES__"]];
 
 self.addEventListener("install", (e) => {
   // No se activa sola: espera a que la persona toque "Actualizar".
@@ -13,7 +13,9 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("bookish-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith("bookish-") && k !== CACHE).map((k) => caches.delete(k))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -38,7 +40,9 @@ self.addEventListener("fetch", (e) => {
         return res;
       })
       .catch(() =>
-        caches.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === "navigate" ? caches.match("/") : Response.error())),
+        caches
+          .match(req, { ignoreSearch: true })
+          .then((hit) => hit || (req.mode === "navigate" ? caches.match("/") : Response.error())),
       ),
   );
 });

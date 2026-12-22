@@ -1,0 +1,329 @@
+/* Pantalla de entrada: iniciar sesión, crear cuenta y "Olvidé mi contraseña". */
+
+.auth-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--card);
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+.auth-screen.visible {
+  display: grid;
+}
+.auth-art {
+  background: var(--rose-soft);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+.auth-art-inner {
+  position: relative;
+  width: 360px;
+  height: 440px;
+}
+.auth-panel {
+  padding: 42px clamp(30px, 8vw, 112px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 650px;
+  width: 100%;
+  margin: auto;
+}
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font:
+    700 21px "Playfair Display",
+    serif;
+  margin-bottom: 57px;
+}
+.auth-logo .brand-mark {
+  width: 33px;
+  height: 33px;
+  font-size: 17px;
+}
+.auth-copy .eyebrow {
+  color: var(--sage);
+}
+.auth-copy h1 {
+  font:
+    600 38px/1.1 "Playfair Display",
+    serif;
+  margin: 10px 0;
+}
+.auth-copy p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 380px;
+  margin: 0 0 26px;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 15px;
+}
+.auth-tab {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 11px;
+  font-size: 12px;
+}
+.auth-tab.active {
+  color: var(--rose);
+  font-weight: 700;
+  border-bottom: 2px solid var(--rose);
+}
+.auth-panel .field {
+  margin: 11px 0;
+}
+.auth-panel .field label {
+  font-size: 12px;
+}
+.auth-panel .field input {
+  padding: 12px;
+  font-size: 12px;
+}
+.auth-submit {
+  margin-top: 7px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 15px;
+  font-size: 12px;
+}
+.auth-submit span {
+  font-size: 15px;
+}
+.auth-error {
+  color: var(--danger);
+  font-size: 12px;
+  min-height: 16px;
+  margin-top: 8px;
+}
+.auth-foot {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 22px;
+}
+.auth-foot span {
+  color: var(--rose);
+}
+@media (max-width: 700px) {
+  .auth-screen.visible {
+    grid-template-columns: 1fr;
+  }
+  .auth-art {
+    display: none;
+  }
+  .auth-panel {
+    padding: 30px 27px;
+    max-width: 460px;
+  }
+  .auth-logo {
+    margin-bottom: 42px;
+  }
+  .auth-copy h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 390px) {
+  .auth-panel {
+    padding: 24px 21px;
+  }
+}
+/* Login: estantería de lomos */
+.auth-art-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  width: auto;
+  height: auto;
+  padding: 48px;
+}
+.auth-shelf {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 0 20px;
+  border-bottom: 8px solid var(--rose);
+}
+.spine {
+  flex: 0 0 auto;
+  border-radius: 3px 3px 0 0;
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font:
+    600 15px "Playfair Display",
+    serif;
+  letter-spacing: 0.5px;
+}
+.auth-caption {
+  font:
+    600 28px/1.3 "Playfair Display",
+    serif;
+  text-align: center;
+  max-width: 340px;
+  margin: 0;
+  color: var(--ink);
+}
+.spine {
+  animation:
+    spineRise 0.9s var(--ease) backwards,
+    spineSway 7s ease-in-out infinite;
+  animation-delay: calc(var(--n, 0) * 90ms), calc(1.2s + var(--n, 0) * 320ms);
+  transition: transform 0.4s var(--spring);
+}
+.spine:hover {
+  transform: translateY(-16px) rotate(-2.5deg);
+}
+.auth-ticker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+}
+.auth-ticker .t-item {
+  display: none;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+.auth-ticker .t-item.on {
+  display: block;
+  animation: tickIn 0.5s var(--ease);
+}
+.auth-ticker .t-item b {
+  color: var(--rose);
+  font:
+    600 15px "Playfair Display",
+    serif;
+  margin-right: 8px;
+}
+.t-dots {
+  display: flex;
+  gap: 6px;
+}
+.t-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--dash);
+  transition:
+    width 0.3s var(--ease),
+    background 0.3s;
+}
+.t-dots i.on {
+  width: 22px;
+  background: var(--rose);
+}
+.auth-screen.visible .auth-panel > * {
+  animation: fadeUp 0.6s var(--ease) backwards;
+}
+.auth-screen.visible .auth-panel > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+.auth-screen.visible .auth-panel > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+.auth-screen.visible .auth-panel > :nth-child(4) {
+  animation-delay: 0.18s;
+}
+.auth-screen.visible .auth-panel > :nth-child(5) {
+  animation-delay: 0.24s;
+}
+.auth-screen.visible .auth-panel > :nth-child(6) {
+  animation-delay: 0.3s;
+}
+.auth-panel input {
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s var(--ease);
+}
+.auth-panel input:focus {
+  box-shadow: 0 0 0 4px #566d5922;
+  transform: translateY(-1px);
+}
+.auth-submit span {
+  display: inline-block;
+  transition: transform 0.25s var(--spring);
+}
+.auth-submit:hover span {
+  transform: translateX(5px);
+}
+.auth-error:not(:empty) {
+  animation: shake 0.45s;
+}
+.auth-tab {
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.auth-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  margin: 0 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--rose-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.auth-panel .text-btn {
+  min-height: 44px;
+  padding: 0;
+  font-size: 13px;
+}
+.forgot-link {
+  display: block;
+}
+.auth-step h2 {
+  font:
+    600 22px "Playfair Display",
+    serif;
+  margin: 0 0 6px;
+}
+.auth-step p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.auth-lang {
+  align-self: flex-end;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.auth-lang button {
+  border: 0;
+  background: none;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.auth-lang button[aria-pressed="true"] {
+  color: var(--rose);
+  font-weight: 700;
+  background: var(--rose-soft);
+}

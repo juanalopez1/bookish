@@ -1,0 +1,256 @@
+/* La ficha de un libro. */
+
+.bk-head {
+  display: flex;
+  gap: 20px;
+}
+.bk-head .book-cover {
+  width: 130px;
+  height: 195px;
+}
+.bk-head h1 {
+  font:
+    600 26px/1.15 "Playfair Display",
+    serif;
+  margin: 0 0 4px;
+}
+.bk-author {
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.big-rating {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.big-rating strong {
+  font:
+    600 38px "Playfair Display",
+    serif;
+}
+.big-rating small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.synopsis {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-soft);
+  margin: 16px 0 4px;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.synopsis.full {
+  display: block;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.chips span {
+  font-size: 12px;
+  background: var(--sage-soft);
+  color: var(--green-deep);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.bk-lists {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bk-section {
+  font:
+    600 18px "Playfair Display",
+    serif;
+  margin: 22px 0 8px;
+}
+.bk-review {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.bk-review p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-soft);
+  white-space: pre-wrap;
+}
+@media (max-width: 700px) {
+  .bk-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .bk-head .book-cover {
+    width: 110px;
+    height: 165px;
+  }
+}
+/* Diario del libro */
+.journal {
+  border-left: 2px solid var(--line);
+  margin-left: 6px;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.jr-item {
+  position: relative;
+  font-size: 13px;
+}
+.jr-dot {
+  position: absolute;
+  left: -23px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rose);
+  border: 2px solid var(--card);
+}
+.jr-dot.q {
+  background: var(--gold);
+}
+.jr-item blockquote,
+.bk-review blockquote {
+  margin: 0 0 4px;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--sage);
+  font:
+    600 14px/1.5 "Playfair Display",
+    serif;
+}
+/* Aclaración del promedio */
+.tip {
+  position: relative;
+  cursor: help;
+  outline-offset: 4px;
+}
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  width: 250px;
+  padding: 9px 12px;
+  background: var(--inverse);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.45;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px #0003;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-3px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+  z-index: 5;
+}
+.tip:hover::after,
+.tip:focus::after {
+  opacity: 1;
+  transform: none;
+}
+/* Ficha: estado y copia */
+.bk-block {
+  margin: 14px 0;
+}
+.bk-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+.seg-btns {
+  display: grid;
+  gap: 4px;
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 4px;
+}
+.seg-btns button {
+  border: 0;
+  background: none;
+  border-radius: 9px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-soft);
+  padding: 0 6px;
+}
+.seg-btns button.on {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #26332a1f;
+}
+.seg-btns button:focus-visible {
+  outline: 2px solid var(--rose);
+}
+.bk-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.bk-tools .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.seg-btns button {
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    color 0.2s;
+}
+.jr-span {
+  color: var(--green-deep);
+  font-weight: 700;
+}
+.jr-item .stars {
+  display: inline-block;
+  white-space: nowrap;
+}
+.jr-dot.left {
+  background: #a9806c;
+}
+.seg-btns.states {
+  grid-template-columns: repeat(4, 1fr);
+}
+.bk-restart {
+  margin-top: 10px;
+  width: 100%;
+}
+@media (max-width: 560px) {
+  .seg-btns.states {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.syn-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
