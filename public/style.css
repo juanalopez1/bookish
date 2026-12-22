@@ -501,3 +501,15 @@ strong[data-open-profile]:hover,.mini-person-info[data-open-profile]:hover stron
 .ios-steps li>span{flex:0 0 28px;height:28px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
 .ios-steps .ico{vertical-align:middle;color:var(--rose)}
 @media(max-width:700px){.install-card{padding:16px}}
+
+/* Duración de la lectura */
+.read-span{color:#3b5240;font-weight:600}
+.jr-span{color:#3b5240;font-weight:700}
+.done-card{display:flex;gap:20px;align-items:center;background:#f1f4ee;border-radius:14px;padding:18px}
+.done-card .book-cover{width:96px;height:140px}
+.done-card>div:last-child{min-width:0}
+.done-title{display:block;font:600 15px/1.3 'Playfair Display',serif}
+.done-card small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.done-label{display:block;font-size:13px;margin-top:14px}
+.done-span{display:block;font:600 29px/1.15 'Playfair Display',serif;color:var(--rose);margin:2px 0 6px}
+.jr-item .stars{display:inline-block;white-space:nowrap}

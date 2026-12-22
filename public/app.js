@@ -89,6 +89,30 @@ const when = (d) => {
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const localDay = (iso) => new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const fmtDay = (d) => d ? new Date(d.length > 10 ? d : d + "T12:00:00").toLocaleDateString("es-UY", { day: "numeric", month: "long" }) : "";
+// Duración de la lectura en años, meses y días de calendario.
+function readingSpan(start, end) {
+  if (!start || !end || end < start) return "";
+  const [y, m, d] = start.split("-").map(Number),
+    to = new Date(end + "T12:00:00"),
+    plus = (n) => new Date(y, m - 1 + n, Math.min(d, new Date(y, m + n, 0).getDate()), 12);
+  let n = (to.getFullYear() - y) * 12 + to.getMonth() - (m - 1);
+  if (plus(n) > to) n--;
+  const days = Math.round((to - plus(n)) / 86400000),
+    unit = (v, one, many) => (v ? `${v} ${v === 1 ? one : many}` : ""),
+    parts = [unit(Math.floor(n / 12), "año", "años"), unit(n % 12, "mes", "meses"), unit(days, "día", "días")].filter(Boolean);
+  return parts.length ? parts.join(", ").replace(/, ([^,]*)$/, " y $1") : "el mismo día";
+}
+const spanOf = (r) => readingSpan(r.startedAt, r.finishedAt);
+const spanText = (s) => (s === "el mismo día" ? s : "en " + s);
+function finishedModal(r, after) {
+  openModal(
+    "¡Terminaste el libro!",
+    "TU DIARIO",
+    `<div class="done-card">${cover(r.book?.cover, r.book?.title || "Libro")}<div><strong class="done-title">${esc(r.book?.title || "")}</strong><small>${esc(r.book?.author || "")}</small><span class="done-label">Lo leíste ${spanOf(r) === "el mismo día" ? "" : "en"}</span><b class="done-span">${spanOf(r)}</b><small>Del ${fmtDay(r.startedAt)} al ${fmtDay(r.finishedAt)}</small></div></div><div class="modal-actions"><button type="button" class="button primary" data-close>Listo</button></div>`,
+    async () => {},
+  );
+  if (after) $("#modal-content [data-close]").addEventListener("click", () => setTimeout(after, 0));
+}
 const bookRef = (b, key) => encodeURIComponent(JSON.stringify({ key: key || b.key || b.id || "", title: b.title || "", author: b.author || "", cover: b.cover || "" }));
 const bookOfReading = (r) => ({ key: r.bookId, title: r.book?.title, author: r.book?.author, cover: r.book?.cover });
 const commentHtml = (c) => `<div class="comment">${c.userId === me?.id ? `<button class="comment-del" data-del-comment="${esc(c.id)}" aria-label="Borrar comentario">×</button>` : ""}<strong${pl(c.user)}>${esc(c.user?.displayName || c.user?.username)}:</strong> ${esc(c.text)}</div>`;
@@ -372,7 +396,7 @@ function activity(r) {
         ? `<details class="spoiler"><summary>Reseña con spoilers · tocá para verla</summary><div>${esc(r.review)}</div></details>`
         : `<div style="margin-top:6px">${esc(r.review)}</div>`
       : "";
-  return `<article class="activity-card" data-reading="${r.id}"><div class="activity-top">${avatar(u)}<div class="activity-by"><strong${pl(u)}>${esc(u.displayName || u.username)}</strong> ${open ? "empezó a leer" : "terminó un libro"}<small>${when(date)} ${r.format === "audio" ? "· Audiolibro" : r.format === "ebook" ? "· Ebook" : "· Papel"}${r.reread ? " · Relectura" : ""}</small></div><span class="activity-tag">${r.medium === "library" ? "Biblioteca" : r.medium === "borrowed" ? "Me lo prestaron" : r.medium === "app" ? "En app" : "Propio"}</span></div><div class="activity-body">${cover(book.cover, title, ref)}<div class="review-copy"><div class="book-name" data-open-book="${ref}">${esc(title)}</div><div class="book-author">${esc(book.author || "Autoría desconocida")}</div>${stars(+r.rating)}${open ? `<div class="reading-since">Leyéndolo desde el ${fmtDay(r.startedAt || r.createdAt)}</div>` : ""}${review}${mine && open ? `<button class="button primary small finish-btn" data-finish="${r.id}">${ico.check} Terminé</button>` : ""}</div></div><div class="activity-actions"><button class="action-btn ${r.liked ? "liked" : ""}${r.id === popId ? " pop" : ""}" data-like="${r.id}" aria-label="Me gusta, ${r.likes || 0}">${r.liked ? ico.heartFill : ico.heart}<span>${r.likes || 0}</span></button><button class="action-btn" data-focus-comment="${r.id}" aria-label="Comentarios, ${r.comments?.length || 0}">${ico.comment}<span>${r.comments?.length || 0}</span></button>${mine ? moreMenu(`<button role="menuitem" data-edit-reading="${r.id}">${ico.pencil} Editar</button><button role="menuitem" class="danger" data-del-reading="${r.id}">${ico.trash} Borrar</button>`) : ""}</div><div class="comments" id="comments-${r.id}">${(r.comments || []).slice(-3).map(commentHtml).join("")}<form class="comment-form" data-comment="${r.id}"><input name="text" placeholder="Dejá un comentario…" maxlength="800"><button>Enviar</button></form></div></article>`;
+  return `<article class="activity-card" data-reading="${r.id}"><div class="activity-top">${avatar(u)}<div class="activity-by"><strong${pl(u)}>${esc(u.displayName || u.username)}</strong> ${open ? "empezó a leer" : "terminó un libro"}<small>${when(date)} ${r.format === "audio" ? "· Audiolibro" : r.format === "ebook" ? "· Ebook" : "· Papel"}${r.reread ? " · Relectura" : ""}</small></div><span class="activity-tag">${r.medium === "library" ? "Biblioteca" : r.medium === "borrowed" ? "Me lo prestaron" : r.medium === "app" ? "En app" : "Propio"}</span></div><div class="activity-body">${cover(book.cover, title, ref)}<div class="review-copy"><div class="book-name" data-open-book="${ref}">${esc(title)}</div><div class="book-author">${esc(book.author || "Autoría desconocida")}</div>${stars(+r.rating)}${open ? `<div class="reading-since">Leyéndolo desde el ${fmtDay(r.startedAt || r.createdAt)}</div>` : ""}${spanOf(r) ? `<div class="reading-since read-span">${mine ? "Lo leíste" : "Lo leyó"} ${spanText(spanOf(r))}</div>` : ""}${review}${mine && open ? `<button class="button primary small finish-btn" data-finish="${r.id}">${ico.check} Terminé</button>` : ""}</div></div><div class="activity-actions"><button class="action-btn ${r.liked ? "liked" : ""}${r.id === popId ? " pop" : ""}" data-like="${r.id}" aria-label="Me gusta, ${r.likes || 0}">${r.liked ? ico.heartFill : ico.heart}<span>${r.likes || 0}</span></button><button class="action-btn" data-focus-comment="${r.id}" aria-label="Comentarios, ${r.comments?.length || 0}">${ico.comment}<span>${r.comments?.length || 0}</span></button>${mine ? moreMenu(`<button role="menuitem" data-edit-reading="${r.id}">${ico.pencil} Editar</button><button role="menuitem" class="danger" data-del-reading="${r.id}">${ico.trash} Borrar</button>`) : ""}</div><div class="comments" id="comments-${r.id}">${(r.comments || []).slice(-3).map(commentHtml).join("")}<form class="comment-form" data-comment="${r.id}"><input name="text" placeholder="Dejá un comentario…" maxlength="800"><button>Enviar</button></form></div></article>`;
 }
 function quoteBlock(p, mine) {
   const inner = `<blockquote>${esc(p.text)}</blockquote>`;
@@ -694,13 +718,19 @@ function readingForm(book = {}, opts = {}) {
         spoilers: fin && fd.has("spoilers"),
         reread: fin && fd.has("reread"),
       };
-      if (r) await api("/api/readings/" + r.id, { method: "PATCH", body: JSON.stringify(payload) });
+      let saved;
+      if (r) saved = await api("/api/readings/" + r.id, { method: "PATCH", body: JSON.stringify(payload) });
       else
-        await api("/api/readings", {
+        saved = await api("/api/readings", {
           method: "POST",
           body: JSON.stringify({ book: { key: fd.get("bookKey"), title: t, author: fd.get("bookAuthor"), cover: fd.get("bookCover") }, ...payload }),
         });
       await loadOwn();
+      if (fin && !editing && spanOf(saved.reading)) {
+        refreshPage();
+        setTimeout(() => finishedModal(saved.reading, opts.after), 0);
+        return;
+      }
       toast(editing ? "Lectura actualizada" : fin ? "¡Lectura registrada!" : "¡A leer! Empezaste hoy");
       if (opts.after) setTimeout(opts.after, 0);
       else refreshPage();
@@ -835,7 +865,7 @@ async function bookPage(ref, o = {}) {
       .map((ev) =>
         ev.t === "quote"
           ? `<div class="jr-item"><span class="jr-dot q"></span><div>${quoteBlock(ev.q, true)}<small class="quiet">${fmtDay(localDay(ev.q.createdAt))}${ev.q.page ? " · pág. " + esc(ev.q.page) : ""}${ev.q.spoilers ? " · spoiler" : ""}</small> <button class="text-btn" data-qedit="${ev.q.id}">Editar</button><button class="text-btn" data-qdel="${ev.q.id}">Borrar</button></div></div>`
-          : `<div class="jr-item"><span class="jr-dot"></span><div><strong>${ev.t === "start" ? "Empezaste a leerlo" : "Lo terminaste"}</strong> <small class="quiet">${fmtDay(ev.day)}${ev.r.reread ? " · relectura" : ""}</small> ${ev.t === "end" ? stars(+ev.r.rating) : ""} <button class="text-btn" data-edit-reading="${ev.r.id}">Editar</button></div></div>`,
+          : `<div class="jr-item"><span class="jr-dot"></span><div><strong>${ev.t === "start" ? "Empezaste a leerlo" : "Lo terminaste"}</strong> <small class="quiet">${fmtDay(ev.day)}${ev.t === "end" && spanOf(ev.r) ? ` · <b class="jr-span">${spanText(spanOf(ev.r))}</b>` : ""}${ev.r.reread ? " · relectura" : ""}</small> ${ev.t === "end" ? stars(+ev.r.rating) : ""} <button class="text-btn" data-edit-reading="${ev.r.id}">Editar</button></div></div>`,
       )
       .join("");
   let desc = typeof work?.description === "string" ? work.description : work?.description?.value || "";
@@ -871,7 +901,7 @@ async function bookPage(ref, o = {}) {
         const n = +star.dataset.rating;
         if (last) await api("/api/readings/" + last.id, { method: "PATCH", body: JSON.stringify({ rating: last.rating === n ? 0 : n }) });
         else {
-          await api("/api/readings", { method: "POST", body: JSON.stringify({ book, startedAt: today(), finishedAt: today(), rating: n, format: "paper", medium: "own" }) });
+          await api("/api/readings", { method: "POST", body: JSON.stringify({ book, startedAt: "", finishedAt: today(), rating: n, format: "paper", medium: "own" }) });
           toast("Lectura registrada con tu puntuación");
         }
         await reload({ ...o, pop: last && last.rating === n ? 0 : n });
@@ -1905,7 +1935,7 @@ window.addEventListener("appinstalled", () => {
 });
 syncInstallUi();
 // ---- App instalable (PWA) y botón "Actualizar" ----
-const APP_VERSION = "13";
+const APP_VERSION = "14";
 let swReg = null;
 function showUpdateBar() {
   if ($("#update-bar")) return;
