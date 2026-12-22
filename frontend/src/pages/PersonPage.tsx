@@ -45,7 +45,8 @@ export function PersonPage({ data: { profile, readings, posts, lists } }: { data
         <div className="profile-actions">
           <FollowButton user={profile} />
           <ShareButton
-            className="button small"
+            icon
+            className="icon-btn share-icon"
             title={tr("{name} en Bookish", { name: profile.displayName })}
             address={addressOf({ page: "profile", listId: "", username: profile.username })}
           />

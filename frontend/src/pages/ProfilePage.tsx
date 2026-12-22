@@ -61,7 +61,8 @@ export function ProfilePage({ data: { profile, readings, posts } }: { data: Prof
         </div>
         <div className="profile-actions">
           <ShareButton
-            className="button small"
+            icon
+            className="icon-btn share-icon"
             title={tr("{name} en Bookish", { name: profile.displayName })}
             address={addressOf({ page: "profile", listId: "", username: profile.username })}
           />

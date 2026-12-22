@@ -63,6 +63,11 @@
   display: flex;
   gap: 7px;
 }
+.share-icon {
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
 /* 4 libros favoritos del perfil */
 .fav-row {
   display: grid;
