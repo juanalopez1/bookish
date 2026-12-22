@@ -9,7 +9,7 @@ import { tr, useLang } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
 import { loadPage, type PageRequest } from "../pages/index.tsx";
 import { currentStop, FIRST_PAGE, newKey, profileRequest, saveStop, type Stop } from "./address.ts";
-import { AppContext, type AppState, type ModalView, type PageView } from "./app.ts";
+import { AppContext, type AppState, type ModalView, type PageView, type ToastAction } from "./app.ts";
 
 export function AppProvider({ children }: { children: ReactNode }) {
   useLang();
@@ -22,13 +22,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // ---- Avisos cortos ----
   const [toastText, setToastText] = useState("");
+  const [toastAction, setToastAction] = useState<ToastAction | undefined>();
   const [toastOn, setToastOn] = useState(false);
   const toastTimer = useRef(0);
-  const toast = (text: string) => {
+  const toast: AppState["toast"] = (text, action) => {
     setToastText(text);
+    setToastAction(action);
     setToastOn(true);
     clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToastOn(false), 2100);
+    toastTimer.current = window.setTimeout(() => setToastOn(false), action ? 7000 : 2100);
   };
 
   // ---- Tus datos ----
@@ -190,8 +192,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext value={app}>
       {children}
-      <div className={"toast" + (toastOn ? " show" : "")} role="status">
+      <div className={"toast" + (toastAction ? " with-action" : "") + (toastOn ? " show" : "")} role="status">
         {toastText}
+        {toastOn && toastAction && (
+          <button
+            type="button"
+            onClick={() => {
+              setToastOn(false);
+              toastAction.onClick();
+            }}
+          >
+            {toastAction.label}
+          </button>
+        )}
       </div>
     </AppContext>
   );

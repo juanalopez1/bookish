@@ -47,11 +47,6 @@
     font-size: 12px;
   }
 }
-@media (max-width: 390px) {
-  .book-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 /* Estantería: portadas grandes y pestañas */
 .book-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -114,11 +109,6 @@
   .book-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
-  }
-}
-@media (max-width: 390px) {
-  .book-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 /* Estantería: etiquetas y filtros por formato y estado */
@@ -540,4 +530,67 @@
 }
 .page-tabs {
   margin: 0 0 20px;
+}
+/* En el celu: siempre tres libros por fila, con textos y botones más compactos */
+@media (max-width: 480px) {
+  .book-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 10px;
+  }
+  .shelf-book .book-cover {
+    margin-bottom: 8px;
+  }
+  .shelf-book strong {
+    font-size: 13px;
+  }
+  .shelf-book small {
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+  .shelf-book .tags {
+    gap: 4px;
+    min-height: 0;
+  }
+  .shelf-book .tag {
+    font-size: 10.5px;
+    padding: 2px 6px;
+  }
+  .shelf-book .card-foot,
+  .shelf-book .wish-actions {
+    padding-top: 4px;
+  }
+  .shelf-book .card-foot .text-btn {
+    min-height: 40px;
+    padding: 0 12px 0 0;
+  }
+  /* Sin el dibujito, "Empezar a leer" entra en un solo renglón */
+  .wish-book .wish-actions > .button {
+    padding: 0 2px;
+    font-size: 11.5px;
+  }
+  .wish-book .wish-actions > .button svg {
+    display: none;
+  }
+  /* Los tres puntitos se ven más chicos, pero se pueden tocar un poco más allá del borde */
+  .wish-book .more-wrap {
+    top: 5px;
+    right: 5px;
+  }
+  .wish-book .more-wrap .more-btn {
+    position: relative;
+    width: 30px;
+    min-width: 0;
+    height: 30px;
+  }
+  .wish-book .more-wrap .more-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+  /* En la primera columna el menú se abre hacia la derecha, así no se corta contra el borde */
+  .wish-book:nth-child(3n + 1) .pop-menu {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
+  }
 }

@@ -88,6 +88,30 @@ ok(r.s === 401, "clave incorrecta");
 r = await call("a2", "POST", "/api/login", { login: "ana", password: "12345678" });
 ok(r.s === 200, "login correcto");
 await call("b", "POST", "/api/register", { username: "beto", email: "b@b.com", password: "12345678" });
+// empezar sin querer un libro de la wishlist y devolverlo
+const wished = { key: "/works/w", title: "Deseado", author: "W", cover: "" };
+await call("b", "POST", "/api/shelf", { book: wished, ownership: "wishlist", format: "ebook", edition: "Tapa dura" });
+r = await call("b", "GET", "/api/shelf");
+const wishBefore = JSON.stringify(r.d.shelf);
+r = await call("b", "POST", "/api/readings", { book: wished, startedAt: "2026-12-01", format: "ebook" });
+const wishId = r.d.reading.id;
+ok(!("wish" in r.d.reading), "lo que se guarda para volver no sale del backend");
+r = await call("b", "GET", "/api/shelf");
+ok(r.d.shelf.length === 0, "empezar a leer lo saca de la wishlist");
+r = await call("a", "POST", `/api/readings/${wishId}/to-wishlist`);
+ok(r.s === 404, "nadie devuelve la lectura de otra persona");
+r = await call("b", "POST", `/api/readings/${wishId}/to-wishlist`);
+ok(r.s === 200, "volver a la wishlist");
+r = await call("b", "GET", "/api/shelf");
+ok(JSON.stringify(r.d.shelf) === wishBefore, "vuelve igual, con formato y edición");
+r = await call("b", "GET", "/api/readings");
+ok(r.d.readings.length === 0, "no queda una lectura suelta");
+r = await call("b", "POST", "/api/readings", { book: wished, startedAt: "2026-12-01", finishedAt: "2026-12-02" });
+r = await call("b", "POST", `/api/readings/${r.d.reading.id}/to-wishlist`);
+ok(r.s === 400, "un libro terminado no vuelve a la wishlist");
+r = await call("b", "GET", "/api/readings");
+await call("b", "DELETE", "/api/readings/" + r.d.readings[0].id);
+await call("b", "DELETE", "/api/shelf", { id: wished.key });
 // lectura y lista
 r = await call("a", "POST", "/api/readings", {
   book: { key: "/works/1", title: "Libro 1", author: "X", cover: "" },

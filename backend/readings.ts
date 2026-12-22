@@ -23,10 +23,11 @@ const abandon = (r: DbReading, b: Pick<DbReading, "abandonedAt" | "abandonedPage
     : "";
 };
 
-// Al terminar un libro, queda como leído en la biblioteca y sale de la wishlist.
+// Al empezar un libro, sale de la wishlist. Al terminarlo, queda como leído en la biblioteca.
 function syncShelf(db: Db, userId: string, r: DbReading) {
   let row = db.shelves.find((s) => s.userId === userId && s.bookId === r.bookId);
   if (row && row.ownership === "wishlist") {
+    r.wish = { format: row.format, edition: row.edition, location: row.location };
     db.shelves = db.shelves.filter((s) => s !== row);
     row = undefined;
   }
@@ -43,6 +44,13 @@ function syncShelf(db: Db, userId: string, r: DbReading) {
       edition: "",
       location: "",
     });
+}
+
+// Borra una lectura, con sus me gusta y comentarios.
+function removeReading(db: Db, id: string) {
+  db.readings = db.readings.filter((r) => r.id !== id);
+  db.likes = db.likes.filter((l) => l.readingId !== id);
+  db.comments = db.comments.filter((c) => c.readingId !== id);
 }
 
 // Los datos de una lectura.
@@ -227,12 +235,44 @@ readingsRoutes.openapi(
   async (c) => {
     const { db, persist } = c.env;
     const user = c.var.user;
+    const id = c.req.param("id");
+    if (!db.readings.some((x) => x.id === id && x.userId === user.id))
+      return fail(c, 404, "No encontramos esa lectura.");
+    removeReading(db, id);
+    await persist();
+    return c.json({ ok: true }, 200);
+  },
+);
+
+readingsRoutes.openapi(
+  createRoute({
+    tags: ["Lecturas"],
+    method: "post",
+    path: "/readings/{id}/to-wishlist",
+    summary: "Devolver a la wishlist un libro que estás leyendo: borra la lectura",
+    request: { params: withId },
+    responses: ok("{ ok: true }"),
+  }),
+  async (c) => {
+    const { db, persist } = c.env;
+    const user = c.var.user;
     const id = c.req.param("id"),
-      i = db.readings.findIndex((x) => x.id === id && x.userId === user.id);
-    if (i < 0) return fail(c, 404, "No encontramos esa lectura.");
-    db.readings.splice(i, 1);
-    db.likes = db.likes.filter((l) => l.readingId !== id);
-    db.comments = db.comments.filter((c) => c.readingId !== id);
+      r = db.readings.find((x) => x.id === id && x.userId === user.id);
+    if (!r) return fail(c, 404, "No encontramos esa lectura.");
+    if (!isOpen(r)) return fail(c, 400, "Solo podés devolver a la wishlist un libro que estás leyendo.");
+    if (db.shelves.some((s) => s.userId === user.id && s.bookId === r.bookId))
+      return fail(c, 400, "Ya lo tenés en tu estantería.");
+    removeReading(db, id);
+    db.shelves.push({
+      userId: user.id,
+      bookId: r.bookId,
+      book: { id: r.bookId, title: r.book.title, author: r.book.author, cover: r.book.cover },
+      ownership: "wishlist",
+      physicalStatus: "unread",
+      format: r.wish?.format || normFmt(r.format) || "paper",
+      edition: r.wish?.edition || "",
+      location: r.wish?.location || "",
+    });
     await persist();
     return c.json({ ok: true }, 200);
   },

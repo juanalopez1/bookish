@@ -350,6 +350,11 @@ export const EN: Record<string, string> = {
   "Biblioteca actualizada": "Library updated",
   "Quitado de tu biblioteca": "Removed from your library",
   "Quitado de tu wishlist": "Removed from your wishlist",
+  Deshacer: "Undo",
+  "Volver a la wishlist": "Move back to wishlist",
+  "Volvió a tu wishlist": "Back in your wishlist",
+  "¿Devolver este libro a tu wishlist? Se borran la fecha en que lo empezaste, tu puntuación, tu reseña, los me gusta y los comentarios. Tus frases quedan.":
+    "Move this book back to your wishlist? The date you started it, your rating, your review, likes and comments will be deleted. Your quotes will stay.",
 
   // Gente y perfil
   "GENTE Y LIBROS": "PEOPLE AND BOOKS",
@@ -702,6 +707,8 @@ export const EN: Record<string, string> = {
     "The date you stopped can't be before the start date.",
   "La fecha de fin no puede ser anterior a la de inicio.": "The end date can't be before the start date.",
   "No encontramos esa lectura.": "We couldn't find that read.",
+  "Solo podés devolver a la wishlist un libro que estás leyendo.":
+    "You can only move a book you are reading back to your wishlist.",
   "La lista necesita un título.": "The list needs a title.",
   "La lista está llena.": "The list is full.",
   "No encontramos esa lista.": "We couldn't find that list.",
