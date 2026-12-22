@@ -27,7 +27,7 @@ async function handleApi(request, env) {
   const cookie = request.headers.get('cookie') || '';
   const token = tokenOf(cookie);
   await init(env.DB);
-  const sendMail = mailMod.makeMailer({ apiKey: env.RESEND_API_KEY, from: env.MAIL_FROM });
+  const sendMail = mailMod.makeMailer(env);
   const photos = store(env) && photosMod.makePhotos({ store: store(env), moderate: photosMod.makeModerator(env.AI) });
   const admins = (env.ADMIN_USERNAMES || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
   const uid0 = await loadSession(env.DB, token);

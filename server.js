@@ -16,9 +16,9 @@ async function persist() { await fs.mkdir(path.dirname(DATA_FILE), { recursive: 
 // Cuentas viejas (scrypt) siguen entrando en el servidor local.
 const legacyVerify = async (password, u) => { if (!u.salt || !u.passwordHash) return false; const h = (await scrypt(password, u.salt, 64)); const o = Buffer.from(u.passwordHash, 'hex'); return h.length === o.length && crypto.timingSafeEqual(h, o); };
 function fail(res, status, message) { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ error: message })); }
-// Sin Resend configurado, el servidor local muestra el correo en la consola para poder probar el enlace.
+// Sin un servicio de correo configurado, el servidor local muestra el correo en la consola para poder probar el enlace.
 const logMail = async ({ to, subject, text }) => { console.log(`\n--- Correo para ${to}: ${subject}\n${text}---`); return true; };
-const sendMail = makeMailer({ apiKey: process.env.RESEND_API_KEY, from: process.env.MAIL_FROM }) || logMail;
+const sendMail = makeMailer(process.env) || logMail;
 const endOtherSessions = async (userId, keep) => { for (const [t, u] of sessions) if (u === userId && t !== keep) sessions.delete(t); };
 // Acá no está el filtro de Cloudflare, así que las fotos se prenden a propósito con FOTOS_SIN_FILTRO=1 y solo sirve para probar.
 const photoFile = (key) => path.join(ROOT, 'data', 'fotos', key);

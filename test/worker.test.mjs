@@ -314,7 +314,14 @@ ok((await reset('n2', k3, 'clave-nueva-2')).s === 400, 'cambiar la contraseña a
 editUser('dani', (u) => { u.resetSends.count = 6; });
 n1 = mails.length;
 ok((await forgot('dani')).s === 200 && mails.length === n1, 'hay un tope de enlaces por día');
-delete env.RESEND_API_KEY;
+// con Brevo
+delete env.RESEND_API_KEY; env.BREVO_API_KEY = 'clave-brevo';
+let sent = null;
+globalThis.fetch = async (u, o) => { sent = { u, key: o.headers['api-key'], ...JSON.parse(o.body) }; return new Response('{"messageId":"1"}', { status: 201 }); };
+r = await call('e', 'POST', '/api/register', { username: 'eva', email: 'e@e.com', password: '12345678' });
+ok(r.d.emailSent && sent.u === 'https://api.brevo.com/v3/smtp/email' && sent.key === 'clave-brevo' && sent.to[0].email === 'e@e.com', 'con la clave de Brevo, el correo sale por Brevo');
+ok(sent.sender.name === 'Bookish' && sent.sender.email === 'hola@bookish.test' && sent.htmlContent.includes('https://bookish.test/?verificar='), 'Brevo recibe el remitente separado y el enlace');
+delete env.BREVO_API_KEY;
 ok((await call('nadie', 'GET', '/api/me')).d.canSendEmail === false && (await forgot('dani')).s === 503, 'sin Resend la entrada no ofrece recuperar la contraseña');
 globalThis.fetch = realFetch;
 console.log('filas en docs:', sql.prepare('select count(*) c from docs').get().c, '| sesiones:', sql.prepare('select count(*) c from sessions').get().c);

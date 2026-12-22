@@ -39,12 +39,14 @@ Las cuentas se comparten entre quienes usan la misma instancia del servidor. Par
 
 ## Correos de la cuenta
 
-Los correos salen por [Resend](https://resend.com). Hacen falta dos valores:
+Hacen falta dos valores, que en Cloudflare se cargan como **Secret** en el Worker, en Settings → Variables and Secrets. No van en el repositorio.
 
-- `RESEND_API_KEY`: la clave de la API de Resend.
-- `MAIL_FROM`: el remitente, por ejemplo `Bookish <hola@tudominio.com>`. El dominio tiene que estar verificado en Resend; con `onboarding@resend.dev` solo se le puede escribir al correo de la propia cuenta de Resend.
+- `MAIL_FROM`: el remitente, por ejemplo `Bookish <hola@ejemplo.com>`.
+- La clave de uno de estos servicios:
+  - `BREVO_API_KEY`: [Brevo](https://www.brevo.com) le escribe a cualquiera sin dominio propio. `MAIL_FROM` tiene que ser un remitente verificado ahí. Si es de Gmail, Brevo [lo cambia por una dirección suya](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders). Hay que [desactivar el bloqueo de IP para la API](https://help.brevo.com/hc/en-us/articles/5740111683858), porque se puede activar solo y las IP de Cloudflare cambian.
+  - `RESEND_API_KEY`: [Resend](https://resend.com) necesita un dominio propio verificado.
 
-En Cloudflare se cargan los dos como **Secret** en el Worker, en Settings → Variables and Secrets. No van en el repositorio. Mientras falten, la app anda igual y no le pide a nadie que confirme el correo ni muestra "¿Olvidaste tu contraseña?".
+Mientras falten, la app anda igual y no le pide a nadie que confirme el correo ni muestra "¿Olvidaste tu contraseña?". Si un correo no sale, el motivo queda en los logs del Worker.
 
 En la computadora, sin esos valores, `npm start` muestra cada correo en la consola con su enlace. Si la dirección no es `http://localhost:4173`, se indica con `APP_URL`.
 

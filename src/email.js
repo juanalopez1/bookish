@@ -1,5 +1,5 @@
 'use strict';
-// Correos de Bookish: el diseño y el envío con Resend (https://resend.com/docs/api-reference/emails/send-email).
+// Correos de Bookish: el diseño y el envío.
 // Los correos se arman con tablas y estilos en línea porque Gmail y Outlook no entienden CSS moderno.
 const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif";
@@ -45,19 +45,37 @@ const resetEmail = ({ name, username, link }) => layout({
   footer: '¿No lo pediste? Ignorá este correo: tu contraseña sigue siendo la misma.',
 });
 
-// Devuelve la función que manda correos, o null si falta configurar RESEND_API_KEY o MAIL_FROM.
-// La función responde true si Resend aceptó el correo.
-function makeMailer({ apiKey, from }) {
-  if (!apiKey || !from) return null;
-  return async ({ to, subject, html, text }) => {
+// Separa "Bookish <hola@ejemplo.com>" en nombre y dirección, como lo pide Brevo.
+function parseFrom(from) {
+  const m = /^\s*(.*?)\s*<([^<>]+)>\s*$/.exec(from);
+  return m ? { name: m[1] || 'Bookish', email: m[2].trim() } : { name: 'Bookish', email: from.trim() };
+}
+// Servicios de correo. Brevo (https://developers.brevo.com/docs/send-a-transactional-email) deja escribirle a
+// cualquiera sin dominio propio; Resend necesita un dominio verificado.
+const brevo = (key, from) => ({
+  url: 'https://api.brevo.com/v3/smtp/email',
+  headers: { 'api-key': key, accept: 'application/json' },
+  body: ({ to, subject, html }) => ({ sender: parseFrom(from), to: [{ email: to }], subject, htmlContent: html }),
+});
+const resend = (key, from) => ({
+  url: 'https://api.resend.com/emails',
+  headers: { Authorization: `Bearer ${key}` },
+  body: ({ to, subject, html, text }) => ({ from, to: [to], subject, html, text }),
+});
+// Recibe las variables de entorno: MAIL_FROM y una clave, BREVO_API_KEY o RESEND_API_KEY (si están las dos, usa Brevo).
+// Devuelve la función que manda correos, o null si falta algo. La función responde true si el servicio aceptó el correo.
+function makeMailer({ BREVO_API_KEY, RESEND_API_KEY, MAIL_FROM }) {
+  if (!MAIL_FROM || !(BREVO_API_KEY || RESEND_API_KEY)) return null;
+  const service = BREVO_API_KEY ? brevo(BREVO_API_KEY.trim(), MAIL_FROM) : resend(RESEND_API_KEY.trim(), MAIL_FROM);
+  return async (mail) => {
     try {
-      const r = await fetch('https://api.resend.com/emails', {
+      const r = await fetch(service.url, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'User-Agent': 'bookish' },
-        body: JSON.stringify({ from, to: [to], subject, html, text }),
+        headers: { ...service.headers, 'Content-Type': 'application/json', 'User-Agent': 'bookish' },
+        body: JSON.stringify(service.body(mail)),
         signal: AbortSignal.timeout(8000),
       });
-      if (!r.ok) console.error('Resend rechazó el correo:', r.status, (await r.text()).slice(0, 300));
+      if (!r.ok) console.error('El servicio de correo rechazó el envío:', r.status, (await r.text()).slice(0, 300));
       return r.ok;
     } catch (e) {
       console.error('No se pudo mandar el correo:', e.message);
