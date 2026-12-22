@@ -56,6 +56,17 @@ await call('b', 'POST', '/api/register', { username: 'beto', email: 'b@b.com', p
 // lectura y lista
 r = await call('a', 'POST', '/api/readings', { book: { key: '/works/1', title: 'Libro 1', author: 'X', cover: '' }, startedAt: '2026-11-01', finishedAt: '2026-11-10', rating: 4.5, format: 'paper', medium: 'own' });
 ok(r.s === 200 || r.s === 201, 'registrar lectura ' + r.s);
+const rid = r.d.reading.id;
+ok(r.d.reading.loved === false, 'una lectura nueva arranca sin corazón');
+await call('a', 'PATCH', '/api/readings/' + rid, { loved: true });
+r = await call('b', 'GET', '/api/profile?username=ana');
+ok(r.d.readings[0].loved === true && r.d.readings[0].rating === 4.5 && r.d.readings[0].likes === 0, 'el corazón se guarda aparte de las estrellas y de los me gusta');
+await call('a', 'PATCH', '/api/readings/' + rid, { rating: 5 });
+r = await call('a', 'GET', '/api/readings');
+ok(r.d.readings[0].loved === true, 'cambiar las estrellas no borra el corazón');
+await call('a', 'PATCH', '/api/readings/' + rid, { loved: false });
+r = await call('a', 'GET', '/api/readings');
+ok(r.d.readings[0].loved === false && r.d.readings[0].rating === 5, 'se puede sacar el corazón');
 r = await call('a', 'POST', '/api/lists', { title: 'Top', ranked: true });
 const lid = r.d.list.id; ok(r.s === 201, 'crear lista');
 r = await call('a', 'POST', `/api/lists/${lid}/books`, { book: { key: '/works/1', title: 'Libro 1', author: 'X' } });
@@ -63,22 +74,22 @@ ok(r.d.list.count === 1, 'agregar libro a la lista');
 // abandonar un libro
 const book2 = { key: '/works/2', title: 'Libro 2', author: 'Y' };
 r = await call('a', 'POST', '/api/readings', { book: book2, startedAt: '2026-11-01' });
-const rid = r.d.reading.id;
-r = await call('a', 'PATCH', `/api/readings/${rid}`, { abandonedAt: '2026-10-01' });
+const leftId = r.d.reading.id;
+r = await call('a', 'PATCH', `/api/readings/${leftId}`, { abandonedAt: '2026-10-01' });
 ok(r.s === 400, 'no se puede abandonar antes de empezar');
-r = await call('a', 'PATCH', `/api/readings/${rid}`, { abandonedAt: '2026-11-20', abandonedPage: '84', abandonedReason: 'No era el momento' });
+r = await call('a', 'PATCH', `/api/readings/${leftId}`, { abandonedAt: '2026-11-20', abandonedPage: '84', abandonedReason: 'No era el momento' });
 ok(r.d.reading.abandonedAt === '2026-11-20' && r.d.reading.abandonedPage === '84' && r.d.reading.abandonedReason === 'No era el momento', 'abandonar guarda fecha, página y motivo');
 r = await call('a', 'GET', '/api/profile');
 ok(r.d.profile.readings === 1, 'un abandonado no suma como leído');
 r = await call('a', 'GET', '/api/book?id=' + encodeURIComponent('/works/2'));
 ok(r.d.readingNow === 0 && r.d.readers === 0, 'un abandonado no figura como en curso');
 r = await call('b', 'GET', '/api/profile?username=ana');
-const seen = r.d.readings.find((x) => x.id === rid);
+const seen = r.d.readings.find((x) => x.id === leftId);
 ok(seen.abandonedAt && !('abandonedPage' in seen) && !('abandonedReason' in seen), 'los demás no ven la página ni el motivo');
 r = await call('a', 'POST', '/api/readings', { book: book2, startedAt: '2026-12-01' });
 r = await call('a', 'GET', '/api/readings');
 ok(r.d.readings.filter((x) => x.bookId === '/works/2').length === 2, 'retomar conserva el intento anterior');
-r = await call('a', 'PATCH', `/api/readings/${rid}`, { finishedAt: '2026-11-25' });
+r = await call('a', 'PATCH', `/api/readings/${leftId}`, { finishedAt: '2026-11-25' });
 ok(r.d.reading.finishedAt && !r.d.reading.abandonedAt && !r.d.reading.abandonedReason, 'terminado y abandonado son excluyentes');
 // concurrencia: dos escrituras a la vez no se pisan
 const [c1, c2, c3] = await Promise.all([
