@@ -2520,7 +2520,7 @@ window.addEventListener("appinstalled", () => {
 });
 syncInstallUi();
 // ---- App instalable (PWA) y botón "Actualizar" ----
-const APP_VERSION = "17";
+const APP_VERSION = "18";
 let swReg = null;
 function showUpdateBar() {
   if ($("#update-bar")) return;

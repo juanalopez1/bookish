@@ -1,6 +1,6 @@
 /* Bookish · service worker
    Para publicar una versión nueva: node subir-version.js  (sube VERSION acá y en app.js / index.html) */
-const VERSION = "17";
+const VERSION = "18";
 const CACHE = "bookish-" + VERSION;
 const SHELL = ["/", "/manifest.webmanifest", "/style.css?v=" + VERSION, "/prefs.js?v=" + VERSION, "/en.js?v=" + VERSION, "/app.js?v=" + VERSION, "/icons/icon-192.png", "/icons/icon-512.png"];
 
