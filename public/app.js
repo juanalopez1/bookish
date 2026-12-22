@@ -103,6 +103,22 @@ function readingSpan(start, end) {
   return parts.length ? parts.join(", ").replace(/, ([^,]*)$/, " y $1") : "el mismo día";
 }
 const spanOf = (r) => readingSpan(r.startedAt, r.finishedAt);
+// Libros abandonados.
+const isOpen = (r) => !r.finishedAt && !r.abandonedAt;
+const readingsOf = (key) => myReadings.filter((r) => r.bookId === key);
+// La lectura abandonada desde la que se puede volver a empezar: la última, si no hay otra en curso.
+const canRestart = (r) => !!r.abandonedAt && !readingsOf(r.bookId).some((x) => x.id !== r.id && (isOpen(x) || x.createdAt > r.createdAt));
+function leftText(r, mine = true) {
+  const span = readingSpan(r.startedAt, r.abandonedAt),
+    after = span ? (span === "el mismo día" ? "el mismo día que lo " + (mine ? "empezaste" : "empezó") : "después de " + span) : "";
+  return `${mine ? "Lo dejaste" : "Lo dejó"}${r.abandonedPage ? " en la pág. " + esc(r.abandonedPage) : ""}${after ? (r.abandonedPage ? ", " : " ") + after : r.abandonedPage ? "" : " el " + fmtDay(r.abandonedAt)}`;
+}
+const leftReason = (r) => (r.abandonedReason ? `<div class="left-why">${esc(r.abandonedReason)}</div>` : "");
+async function restartReading(r) {
+  await api("/api/readings", { method: "POST", body: JSON.stringify({ book: bookOfReading(r), startedAt: today(), finishedAt: "", format: r.format, medium: r.medium, reread: readingsOf(r.bookId).some((x) => x.finishedAt) }) });
+  await loadOwn();
+  toast("¡A leer! Empezás de cero, desde hoy");
+}
 const spanText = (s) => (s === "el mismo día" ? s : "en " + s);
 function finishedModal(r, after) {
   openModal(
@@ -370,13 +386,13 @@ async function renderPageCore(page, keep) {
   }
 }
 function readingNowHtml(withHeading = true) {
-  const open = myReadings.filter((r) => !r.finishedAt);
+  const open = myReadings.filter(isOpen);
   if (!open.length) return "";
   return `${withHeading ? '<div class="section-heading"><h2>Leyendo ahora</h2></div>' : ""}<div class="now-row">${open
     .map((r) => {
       const b = r.book || {}, ref = bookRef(b, r.bookId),
         lastQ = myPosts.find((p) => p.kind === "quote" && p.book?.key === r.bookId && p.page);
-      return `<div class="now-card"><div class="now-top">${cover(b.cover, b.title || "Libro", ref)}<div class="now-info"><strong data-open-book="${ref}">${esc(b.title || "")}</strong><small>${esc(b.author || "")}</small><small>Desde el ${fmtDay(r.startedAt || r.createdAt)}${lastQ ? ` · última frase en la pág. ${esc(lastQ.page)}` : ""}</small><button class="button primary small finish-btn" data-finish="${r.id}">${ico.check} Terminé</button></div></div><form class="quick-quote" data-quick-quote="${r.id}"><input name="text" placeholder="Guardar una frase…" maxlength="1600" aria-label="Frase de ${esc(b.title || "este libro")}"><input name="page" class="qp" inputmode="numeric" maxlength="6" placeholder="pág." aria-label="Página"><label class="qs"><input type="checkbox" name="spoilers"> spoiler</label><button class="button primary small" aria-label="Guardar frase">${ico.plus}</button></form></div>`;
+      return `<div class="now-card"><div class="now-top">${cover(b.cover, b.title || "Libro", ref)}<div class="now-info"><strong data-open-book="${ref}">${esc(b.title || "")}</strong><small>${esc(b.author || "")}</small><small>Desde el ${fmtDay(r.startedAt || r.createdAt)}${lastQ ? ` · última frase en la pág. ${esc(lastQ.page)}` : ""}</small><div class="now-btns"><button class="button primary small finish-btn" data-finish="${r.id}">${ico.check} Terminé</button><button class="button small finish-btn" data-leave="${r.id}">Abandonar</button></div></div></div><form class="quick-quote" data-quick-quote="${r.id}"><input name="text" placeholder="Guardar una frase…" maxlength="1600" aria-label="Frase de ${esc(b.title || "este libro")}"><input name="page" class="qp" inputmode="numeric" maxlength="6" placeholder="pág." aria-label="Página"><label class="qs"><input type="checkbox" name="spoilers"> spoiler</label><button class="button primary small" aria-label="Guardar frase">${ico.plus}</button></form></div>`;
     })
     .join("")}</div>`;
 }
@@ -387,16 +403,17 @@ function activity(r) {
   const u = r.user || me,
     book = r.book || {},
     title = book.title || "Libro sin título",
-    open = !r.finishedAt,
+    open = isOpen(r),
+    left = !!r.abandonedAt,
     mine = r.userId ? r.userId === me.id : u.username === me.username,
-    date = open ? r.startedAt || r.createdAt : r.finishedAt || r.createdAt,
+    date = left ? r.abandonedAt : open ? r.startedAt || r.createdAt : r.finishedAt || r.createdAt,
     ref = bookRef(book, r.bookId),
     review = r.review
       ? r.spoilers && !mine
         ? `<details class="spoiler"><summary>Reseña con spoilers · tocá para verla</summary><div>${esc(r.review)}</div></details>`
         : `<div style="margin-top:6px">${esc(r.review)}</div>`
       : "";
-  return `<article class="activity-card" data-reading="${r.id}"><div class="activity-top">${avatar(u)}<div class="activity-by"><strong${pl(u)}>${esc(u.displayName || u.username)}</strong> ${open ? "empezó a leer" : "terminó un libro"}<small>${when(date)} ${r.format === "audio" ? "· Audiolibro" : r.format === "ebook" ? "· Ebook" : "· Papel"}${r.reread ? " · Relectura" : ""}</small></div><span class="activity-tag">${r.medium === "library" ? "Biblioteca" : r.medium === "borrowed" ? "Me lo prestaron" : r.medium === "app" ? "En app" : "Propio"}</span></div><div class="activity-body">${cover(book.cover, title, ref)}<div class="review-copy"><div class="book-name" data-open-book="${ref}">${esc(title)}</div><div class="book-author">${esc(book.author || "Autoría desconocida")}</div>${stars(+r.rating)}${open ? `<div class="reading-since">Leyéndolo desde el ${fmtDay(r.startedAt || r.createdAt)}</div>` : ""}${spanOf(r) ? `<div class="reading-since read-span">${mine ? "Lo leíste" : "Lo leyó"} ${spanText(spanOf(r))}</div>` : ""}${review}${mine && open ? `<button class="button primary small finish-btn" data-finish="${r.id}">${ico.check} Terminé</button>` : ""}</div></div><div class="activity-actions"><button class="action-btn ${r.liked ? "liked" : ""}${r.id === popId ? " pop" : ""}" data-like="${r.id}" aria-label="Me gusta, ${r.likes || 0}">${r.liked ? ico.heartFill : ico.heart}<span>${r.likes || 0}</span></button><button class="action-btn" data-focus-comment="${r.id}" aria-label="Comentarios, ${r.comments?.length || 0}">${ico.comment}<span>${r.comments?.length || 0}</span></button>${mine ? moreMenu(`<button role="menuitem" data-edit-reading="${r.id}">${ico.pencil} Editar</button><button role="menuitem" class="danger" data-del-reading="${r.id}">${ico.trash} Borrar</button>`) : ""}</div><div class="comments" id="comments-${r.id}">${(r.comments || []).slice(-3).map(commentHtml).join("")}<form class="comment-form" data-comment="${r.id}"><input name="text" placeholder="Dejá un comentario…" maxlength="800"><button>Enviar</button></form></div></article>`;
+  return `<article class="activity-card" data-reading="${r.id}"><div class="activity-top">${avatar(u)}<div class="activity-by"><strong${pl(u)}>${esc(u.displayName || u.username)}</strong> ${left ? "abandonó un libro" : open ? "empezó a leer" : "terminó un libro"}<small>${when(date)} ${r.format === "audio" ? "· Audiolibro" : r.format === "ebook" ? "· Ebook" : "· Papel"}${r.reread ? " · Relectura" : ""}</small></div><span class="activity-tag">${r.medium === "library" ? "Biblioteca" : r.medium === "borrowed" ? "Me lo prestaron" : r.medium === "app" ? "En app" : "Propio"}</span></div><div class="activity-body">${cover(book.cover, title, ref)}<div class="review-copy"><div class="book-name" data-open-book="${ref}">${esc(title)}</div><div class="book-author">${esc(book.author || "Autoría desconocida")}</div>${stars(+r.rating)}${open ? `<div class="reading-since">Leyéndolo desde el ${fmtDay(r.startedAt || r.createdAt)}</div>` : ""}${spanOf(r) ? `<div class="reading-since read-span">${mine ? "Lo leíste" : "Lo leyó"} ${spanText(spanOf(r))}</div>` : ""}${left ? `<div class="reading-since left-span">${leftText(r, mine)}</div>${leftReason(r)}` : ""}${review}${mine && open ? `<div class="now-btns"><button class="button primary small finish-btn" data-finish="${r.id}">${ico.check} Terminé</button><button class="button small finish-btn" data-leave="${r.id}">Abandonar</button></div>` : ""}${mine && left && canRestart(r) ? `<button class="button small finish-btn" data-restart="${r.id}">Empezar de nuevo</button>` : ""}</div></div><div class="activity-actions"><button class="action-btn ${r.liked ? "liked" : ""}${r.id === popId ? " pop" : ""}" data-like="${r.id}" aria-label="Me gusta, ${r.likes || 0}">${r.liked ? ico.heartFill : ico.heart}<span>${r.likes || 0}</span></button><button class="action-btn" data-focus-comment="${r.id}" aria-label="Comentarios, ${r.comments?.length || 0}">${ico.comment}<span>${r.comments?.length || 0}</span></button>${mine ? moreMenu(`<button role="menuitem" data-edit-reading="${r.id}">${ico.pencil} Editar</button><button role="menuitem" class="danger" data-del-reading="${r.id}">${ico.trash} Borrar</button>`) : ""}</div><div class="comments" id="comments-${r.id}">${(r.comments || []).slice(-3).map(commentHtml).join("")}<form class="comment-form" data-comment="${r.id}"><input name="text" placeholder="Dejá un comentario…" maxlength="800"><button>Enviar</button></form></div></article>`;
 }
 function quoteBlock(p, mine) {
   const inner = `<blockquote>${esc(p.text)}</blockquote>`;
@@ -441,10 +458,11 @@ function wishCard(b) {
 }
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const fmtKind = (b) => (b.format === "audio" ? "audio" : b.format === "ebook" || b.format === "digital" ? "ebook" : "paper");
+const shelfStatus = (b) => (b.physicalStatus === "read" ? "read" : readingsOf(b.id)[0]?.abandonedAt ? "left" : "unread");
 function shelfTags(b) {
   const f = fmtKind(b),
-    read = b.physicalStatus === "read";
-  return `<span class="tag fmt-${f}">${f === "audio" ? "Audiolibro" : f === "ebook" ? "Ebook" : "Papel"}</span><span class="tag ${read ? "t-read" : "t-unread"}">${read ? "Leído" : "Sin leer"}</span>${b.ownership === "borrowed" ? '<span class="tag t-lent">Me lo prestaron</span>' : ""}`;
+    st = shelfStatus(b);
+  return `<span class="tag fmt-${f}">${f === "audio" ? "Audiolibro" : f === "ebook" ? "Ebook" : "Papel"}</span><span class="tag t-${st}">${{ read: "Leído", left: "Abandonado", unread: "Sin leer" }[st]}</span>${b.ownership === "borrowed" ? '<span class="tag t-lent">Me lo prestaron</span>' : ""}`;
 }
 function shelfCard(b) {
   const ref = bookRef(b);
@@ -458,7 +476,7 @@ function libPreds(s) {
   return {
     scope: (b) => s.scope === "all" || (s.scope === "paper" ? fmtKind(b) === "paper" : fmtKind(b) !== "paper"),
     q: (b) => !s.q || norm(b.title + " " + (b.author || "")).includes(norm(s.q)),
-    st: (b) => !s.st || (s.st === "read" ? b.physicalStatus === "read" : b.physicalStatus !== "read"),
+    st: (b) => !s.st || shelfStatus(b) === s.st,
     lent: (b) => !s.lent || b.ownership === "borrowed",
     fmt: (b) => !s.fmts.length || s.fmts.includes(fmtKind(b)),
   };
@@ -486,7 +504,8 @@ function libUpdate() {
     chip = (v, label, n, on) => `<button class="shelf-tab${on ? " active" : ""}" data-lib="chip:${v}" aria-pressed="${on}">${label} · ${n}</button>`,
     chips = [
       s.scope !== "digital" || true ? chip("read", "Leídos", cnt("st", (b) => b.physicalStatus === "read"), s.st === "read") : "",
-      chip("unread", "Sin leer", cnt("st", (b) => b.physicalStatus !== "read"), s.st === "unread"),
+      chip("unread", "Sin leer", cnt("st", (b) => shelfStatus(b) === "unread"), s.st === "unread"),
+      chip("left", "Abandonados", cnt("st", (b) => shelfStatus(b) === "left"), s.st === "left"),
       s.scope !== "digital" ? chip("lent", "Me lo prestaron", cnt("lent", (b) => b.ownership === "borrowed"), s.lent) : "",
       s.scope !== "paper" ? chip("ebook", "Ebook", cnt("fmt", (b) => fmtKind(b) === "ebook"), s.fmts.includes("ebook")) : "",
       s.scope !== "paper" ? chip("audio", "Audiolibro", cnt("fmt", (b) => fmtKind(b) === "audio"), s.fmts.includes("audio")) : "",
@@ -687,36 +706,45 @@ function readingForm(book = {}, opts = {}) {
     searchBookModal({ label: "¿Qué libro es?", pick: (b) => readingForm(b, opts) });
     return;
   }
-  const r = opts.finish || opts.edit || null,
+  const r = opts.finish || opts.leave || opts.edit || null,
     finishing = !!opts.finish,
+    leaving = !!opts.leave,
+    lastPage = myPosts.find((p) => p.kind === "quote" && p.book?.key === (book.key || book.id) && p.page)?.page,
     editing = !!opts.edit,
     key = book.key || book.id || "",
     again = !r && myReadings.some((x) => x.bookId === key && x.finishedAt),
-    status = finishing ? "finished" : editing ? (r.finishedAt ? "finished" : "reading") : opts.status || "reading",
+    status = finishing ? "finished" : leaving ? "left" : editing ? (r.finishedAt ? "finished" : r.abandonedAt ? "left" : "reading") : opts.status || "reading",
     seg = r
       ? ""
-      : `<div class="segmented" role="radiogroup" aria-label="Estado de la lectura"><label><input type="radio" name="status" value="reading" ${status === "reading" ? "checked" : ""}><span>Estoy leyéndolo</span></label><label><input type="radio" name="status" value="finished" ${status === "finished" ? "checked" : ""}><span>Ya lo terminé</span></label></div>`;
+      : `<div class="segmented three" role="radiogroup" aria-label="Estado de la lectura"><label><input type="radio" name="status" value="reading" ${status === "reading" ? "checked" : ""}><span>Estoy leyéndolo</span></label><label><input type="radio" name="status" value="finished" ${status === "finished" ? "checked" : ""}><span>Ya lo terminé</span></label><label><input type="radio" name="status" value="left" ${status === "left" ? "checked" : ""}><span>Lo abandoné</span></label></div>`;
   openModal(
-    finishing ? "Terminé de leer" : editing ? "Editar lectura" : "Registrar lectura",
+    finishing ? "Terminé de leer" : leaving ? "Abandonar libro" : editing ? "Editar lectura" : "Registrar lectura",
     "TU DIARIO",
-    `<div class="modal-book">${cover(book.cover, book.title)}<div><strong>${esc(book.title)}</strong><small>${esc(book.author || "")}</small></div></div><form><input type="hidden" name="bookTitle" value="${esc(book.title)}"><input type="hidden" name="bookAuthor" value="${esc(book.author || "")}"><input type="hidden" name="bookCover" value="${esc(book.cover || "")}"><input type="hidden" name="bookKey" value="${esc(key)}">${seg}<div class="field only-finished"><label>Tu puntuación · de 1 a 5 <small class="quiet">(podés usar medias estrellas)</small></label>${ratingPicker(r?.rating || 0)}</div><div class="field only-finished"><label for="f-review">Tu reseña</label><textarea id="f-review" name="review" maxlength="3000" placeholder="¿Qué te dejó esta lectura?">${esc(r?.review || "")}</textarea></div><div class="field only-finished"><label><input type="checkbox" name="spoilers" ${r?.spoilers ? "checked" : ""}> Esta reseña contiene spoilers</label></div><div class="field only-finished"><label><input type="checkbox" name="reread" ${(r ? r.reread : again) ? "checked" : ""}> Es una relectura</label></div><details class="more"><summary>Fechas · hoy por defecto</summary><div class="form-row"><div class="field"><label for="f-start">Empecé</label><input id="f-start" name="startedAt" type="date" max="${today()}" value="${r?.startedAt || (status === "reading" ? today() : "")}"></div><div class="field only-finished"><label for="f-end">Terminé</label><input id="f-end" name="finishedAt" type="date" max="${today()}" value="${r?.finishedAt || today()}"></div></div><p class="hint only-finished">Si no elegís nada, se guarda con la fecha de hoy. Si te olvidaste de marcarlo en su momento, cambiá el día en que lo terminaste.</p></details><details class="more"><summary>Más detalles</summary><div class="form-row"><div class="field"><label>Formato</label><select name="format">${[["paper", "Papel"], ["ebook", "Ebook"], ["audio", "Audiolibro"]].map(([v, l]) => `<option value="${v}" ${(r?.format || "paper") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div><div class="field"><label>¿De dónde?</label><select name="medium">${[["own", "Lo tengo"], ["borrowed", "Me lo prestaron"], ["library", "Biblioteca"], ["app", "App / Kindle"]].map(([v, l]) => `<option value="${v}" ${(r?.medium || "own") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div></details><div class="modal-actions">${editing ? '<button type="button" class="button danger" id="del-reading">Borrar</button>' : ""}<button class="button" type="button" data-close>Cancelar</button><button class="button primary">${finishing ? "Terminé" : editing ? "Guardar cambios" : "Guardar"}</button></div></form>`,
+    `<div class="modal-book">${cover(book.cover, book.title)}<div><strong>${esc(book.title)}</strong><small>${esc(book.author || "")}</small></div></div><form><input type="hidden" name="bookTitle" value="${esc(book.title)}"><input type="hidden" name="bookAuthor" value="${esc(book.author || "")}"><input type="hidden" name="bookCover" value="${esc(book.cover || "")}"><input type="hidden" name="bookKey" value="${esc(key)}">${seg}<div class="field only-left"><label for="f-page">¿Hasta qué página llegaste? <small class="quiet">(opcional)</small></label><input id="f-page" name="abandonedPage" inputmode="numeric" maxlength="6" placeholder="Ej. 120" value="${esc(r?.abandonedPage || "")}">${lastPage ? `<p class="hint left-hint">Tu última frase guardada es de la pág. ${esc(lastPage)}.</p>` : ""}</div><div class="field only-left"><label for="f-why">¿Por qué lo dejaste? <small class="quiet">(opcional)</small></label><textarea id="f-why" name="abandonedReason" maxlength="1000" placeholder="No era el momento, no me enganchó…">${esc(r?.abandonedReason || "")}</textarea></div><div class="field only-finished"><label>Tu puntuación · de 1 a 5 <small class="quiet">(podés usar medias estrellas)</small></label>${ratingPicker(r?.rating || 0)}</div><div class="field only-finished"><label for="f-review">Tu reseña</label><textarea id="f-review" name="review" maxlength="3000" placeholder="¿Qué te dejó esta lectura?">${esc(r?.review || "")}</textarea></div><div class="field only-finished"><label><input type="checkbox" name="spoilers" ${r?.spoilers ? "checked" : ""}> Esta reseña contiene spoilers</label></div><div class="field only-finished"><label><input type="checkbox" name="reread" ${(r ? r.reread : again) ? "checked" : ""}> Es una relectura</label></div><details class="more"><summary>Fechas · hoy por defecto</summary><div class="form-row"><div class="field"><label for="f-start">Empecé</label><input id="f-start" name="startedAt" type="date" max="${today()}" value="${r?.startedAt || (status === "reading" ? today() : "")}"></div><div class="field only-finished"><label for="f-end">Terminé</label><input id="f-end" name="finishedAt" type="date" max="${today()}" value="${r?.finishedAt || today()}"></div><div class="field only-left"><label for="f-left">Lo dejé</label><input id="f-left" name="abandonedAt" type="date" max="${today()}" value="${r?.abandonedAt || today()}"></div></div><p class="hint only-finished">Si no elegís nada, se guarda con la fecha de hoy. Si te olvidaste de marcarlo en su momento, cambiá el día en que lo terminaste.</p></details><details class="more"><summary>Más detalles</summary><div class="form-row"><div class="field"><label>Formato</label><select name="format">${[["paper", "Papel"], ["ebook", "Ebook"], ["audio", "Audiolibro"]].map(([v, l]) => `<option value="${v}" ${(r?.format || "paper") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div><div class="field"><label>¿De dónde?</label><select name="medium">${[["own", "Lo tengo"], ["borrowed", "Me lo prestaron"], ["library", "Biblioteca"], ["app", "App / Kindle"]].map(([v, l]) => `<option value="${v}" ${(r?.medium || "own") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div></details><div class="modal-actions">${editing ? '<button type="button" class="button danger" id="del-reading">Borrar</button>' : ""}${editing && r.abandonedAt && canRestart(r) ? '<button type="button" class="button" id="undo-left">No lo abandoné</button>' : ""}<button class="button" type="button" data-close>Cancelar</button><button class="button primary">${finishing ? "Terminé" : leaving ? "Abandonar" : editing ? "Guardar cambios" : "Guardar"}</button></div></form>`,
     async (fd) => {
       const t = (fd.get("bookTitle") || "").trim();
       if (!t) throw Error("Escribí el título del libro.");
-      const fin = (r ? status : fd.get("status") || "reading") === "finished";
+      const st = r ? status : fd.get("status") || "reading",
+        fin = st === "finished",
+        left = st === "left";
       let startedAt = fd.get("startedAt") || "";
       const finishedAt = fin ? fd.get("finishedAt") || today() : "";
-      if (!fin && !startedAt) startedAt = today();
+      const abandonedAt = left ? fd.get("abandonedAt") || today() : "";
+      if (st === "reading" && !startedAt) startedAt = today();
+      if (left && startedAt && abandonedAt < startedAt) throw Error("La fecha en que lo dejaste no puede ser anterior a la de inicio.");
       if (fin && startedAt && finishedAt < startedAt) throw Error("La fecha de fin no puede ser anterior a la de inicio.");
       const payload = {
         startedAt,
         finishedAt,
+        abandonedAt,
+        abandonedPage: left ? fd.get("abandonedPage") || "" : "",
+        abandonedReason: left ? fd.get("abandonedReason") || "" : "",
         format: fd.get("format"),
         medium: fd.get("medium"),
         rating: fin ? +fd.get("rating") || 0 : r?.rating || 0,
         review: fin ? fd.get("review") || "" : r?.review || "",
         spoilers: fin && fd.has("spoilers"),
-        reread: fin && fd.has("reread"),
+        reread: fin ? fd.has("reread") : !!r?.reread,
       };
       let saved;
       if (r) saved = await api("/api/readings/" + r.id, { method: "PATCH", body: JSON.stringify(payload) });
@@ -731,17 +759,18 @@ function readingForm(book = {}, opts = {}) {
         setTimeout(() => finishedModal(saved.reading, opts.after), 0);
         return;
       }
-      toast(editing ? "Lectura actualizada" : fin ? "¡Lectura registrada!" : "¡A leer! Empezaste hoy");
+      toast(editing ? "Lectura actualizada" : fin ? "¡Lectura registrada!" : left ? "Listo, quedó como abandonado" : "¡A leer! Empezaste hoy");
       if (opts.after) setTimeout(opts.after, 0);
       else refreshPage();
     },
   );
   const sync = () => {
-    const fin = (r ? status : $("input[name=status]:checked")?.value) === "finished";
-    $$("#modal-content .only-finished").forEach((el) => {
-      el.classList.toggle("hidden", !fin);
-      el.querySelectorAll("input,textarea").forEach((i) => (i.disabled = !fin));
-    });
+    const st = r ? status : $("input[name=status]:checked")?.value;
+    for (const k of ["finished", "left"])
+      $$("#modal-content .only-" + k).forEach((el) => {
+        el.classList.toggle("hidden", st !== k);
+        el.querySelectorAll("input,textarea").forEach((i) => (i.disabled = st !== k));
+      });
   };
   const fs = $("#f-start");
   fs?.addEventListener("input", () => (fs.dataset.touched = "1"));
@@ -753,6 +782,18 @@ function readingForm(book = {}, opts = {}) {
   );
   sync();
   bindRating();
+  $("#undo-left")?.addEventListener("click", async () => {
+    try {
+      await api("/api/readings/" + r.id, { method: "PATCH", body: JSON.stringify({ abandonedAt: "" }) });
+      await loadOwn();
+      $("#modal").classList.remove("open");
+      toast("Volvió a “Leyendo ahora”");
+      if (opts.after) setTimeout(opts.after, 0);
+      else refreshPage();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
   $("#del-reading")?.addEventListener("click", async () => {
     if (!confirm("¿Borrar esta lectura? También se borran sus me gusta y comentarios.")) return;
     try {
@@ -769,7 +810,7 @@ function readingForm(book = {}, opts = {}) {
 }
 function quoteForm(book, opts = {}) {
   if (!book?.title) {
-    const open = myReadings.filter((r) => !r.finishedAt),
+    const open = myReadings.filter(isOpen),
       other = () => searchBookModal({ label: "¿De qué libro es la frase?", pick: (x) => quoteForm(x, opts) });
     if (open.length === 1) book = bookOfReading(open[0]);
     else if (open.length > 1) {
@@ -840,7 +881,8 @@ async function bookPage(ref, o = {}) {
   ]);
   if ($("#modal-eyebrow").textContent !== "FICHA DEL LIBRO") return;
   const mine = myReadings.filter((r) => r.bookId === key),
-    open = mine.find((r) => !r.finishedAt),
+    open = mine.find(isOpen),
+    left = mine.find((r) => r.abandonedAt),
     done = mine.filter((r) => r.finishedAt),
     last = done[0] || open,
     shelf = info.shelf,
@@ -848,7 +890,7 @@ async function bookPage(ref, o = {}) {
     owned = !!shelf && !wish,
     avg = info.avg || 0,
     cnt = info.count || 0,
-    state = open ? "reading" : done.length ? "read" : wish ? "wish" : "",
+    state = open ? "reading" : done.length ? "read" : left ? "left" : wish ? "wish" : "",
     copyFmt = owned ? (shelf.format === "audio" ? "audio" : shelf.format === "ebook" || shelf.format === "digital" ? "ebook" : "paper") : "none";
   const qs = info.quotes || [];
   qs.forEach((q) => postCache.set(q.id, q));
@@ -856,8 +898,9 @@ async function bookPage(ref, o = {}) {
     otherQ = qs.filter((q) => q.userId !== me.id),
     evs = [
       ...mine.flatMap((r) => [
-        r.startedAt || !r.finishedAt ? { at: r.startedAt ? r.startedAt + "T00:00:00" : r.createdAt, t: "start", r, day: r.startedAt || localDay(r.createdAt) } : null,
+        r.startedAt || isOpen(r) ? { at: r.startedAt ? r.startedAt + (mine.some((x) => x !== r && x.abandonedAt === r.startedAt && x.createdAt < r.createdAt) ? "T23:59:58.5" : "T00:00:00") : r.createdAt, t: "start", r, day: r.startedAt || localDay(r.createdAt) } : null,
         r.finishedAt ? { at: r.finishedAt + "T23:59:59", t: "end", r, day: r.finishedAt } : null,
+        r.abandonedAt ? { at: r.abandonedAt + "T23:59:58", t: "left", r, day: r.abandonedAt } : null,
       ]).filter(Boolean),
       ...myQ.map((q) => ({ at: q.createdAt, t: "quote", q })),
     ].sort((a, b) => a.at.localeCompare(b.at)),
@@ -865,7 +908,7 @@ async function bookPage(ref, o = {}) {
       .map((ev) =>
         ev.t === "quote"
           ? `<div class="jr-item"><span class="jr-dot q"></span><div>${quoteBlock(ev.q, true)}<small class="quiet">${fmtDay(localDay(ev.q.createdAt))}${ev.q.page ? " · pág. " + esc(ev.q.page) : ""}${ev.q.spoilers ? " · spoiler" : ""}</small> <button class="text-btn" data-qedit="${ev.q.id}">Editar</button><button class="text-btn" data-qdel="${ev.q.id}">Borrar</button></div></div>`
-          : `<div class="jr-item"><span class="jr-dot"></span><div><strong>${ev.t === "start" ? "Empezaste a leerlo" : "Lo terminaste"}</strong> <small class="quiet">${fmtDay(ev.day)}${ev.t === "end" && spanOf(ev.r) ? ` · <b class="jr-span">${spanText(spanOf(ev.r))}</b>` : ""}${ev.r.reread ? " · relectura" : ""}</small> ${ev.t === "end" ? stars(+ev.r.rating) : ""} <button class="text-btn" data-edit-reading="${ev.r.id}">Editar</button></div></div>`,
+          : `<div class="jr-item"><span class="jr-dot${ev.t === "left" ? " left" : ""}"></span><div><strong>${ev.t === "start" ? "Empezaste a leerlo" : ev.t === "left" ? leftText(ev.r) : "Lo terminaste"}</strong> <small class="quiet">${fmtDay(ev.day)}${ev.t === "end" && spanOf(ev.r) ? ` · <b class="jr-span">${spanText(spanOf(ev.r))}</b>` : ""}${ev.r.reread ? " · relectura" : ""}</small> ${ev.t === "end" ? stars(+ev.r.rating) : ""} <button class="text-btn" data-edit-reading="${ev.r.id}">Editar</button>${ev.t === "left" ? leftReason(ev.r) : ""}</div></div>`,
       )
       .join("");
   let desc = typeof work?.description === "string" ? work.description : work?.description?.value || "";
@@ -874,7 +917,7 @@ async function bookPage(ref, o = {}) {
     reviews = (info.reviews || [])
       .map((r) => `<article class="bk-review">${avatar(r.user || {})}<div><div><strong${pl(r.user)}>${esc(r.user?.displayName || r.user?.username || "")}</strong> ${stars(+r.rating)} <small class="quiet">${when(r.finishedAt || r.createdAt)}</small></div>${r.spoilers && r.userId !== me.id ? `<details class="spoiler"><summary>Reseña con spoilers · tocá para verla</summary><div>${esc(r.review)}</div></details>` : `<p>${esc(r.review)}</p>`}</div></article>`)
       .join("");
-  $("#modal-content").innerHTML = `<div class="bk-sheet"><div class="bk-head">${cover(ref.cover, ref.title || "Libro")}<div><h1>${esc(ref.title || "")}</h1><div class="bk-author">${esc(ref.author || "Autoría desconocida")}</div><div class="big-rating tip" tabindex="0" data-tip="Promedio calculado solo con las puntuaciones de Bookish. No incluye otras plataformas.">${cnt ? `<strong data-count="${avg.toFixed(2)}" data-dec="1">${avg.toFixed(1).replace(".", ",")}</strong><div>${stars(Math.round(avg * 2) / 2)}<small>${cnt} ${cnt === 1 ? "puntuación" : "puntuaciones"} en Bookish ⓘ</small></div>` : "<small>Todavía sin puntuaciones en Bookish ⓘ</small>"}</div><small class="quiet">${info.readers || 0} ${info.readers === 1 ? "persona lo leyó" : "personas lo leyeron"} · ${info.readingNow || 0} leyéndolo ahora</small>${subjects.length ? `<div class="chips">${subjects.map((s) => `<span>${esc(s)}</span>`).join("")}</div>` : ""}</div></div>${desc ? `<p class="synopsis" id="synopsis">${esc(desc)}</p>${desc.length > 320 ? '<button class="text-btn" id="syn-more">Leer más</button>' : ""}` : `<p class="quiet" style="margin-top:14px">${works ? "Todavía no hay sinopsis para este libro en Open Library." : "Este libro se cargó a mano, así que no tiene sinopsis."}</p>`}<div class="bk-block"><div class="bk-label">Mi lectura</div><div class="seg-btns" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Estado de lectura">${[["wish", "Quiero leerlo"], ["reading", "Leyendo"], ["read", "Leído"]].map(([v, l]) => `<button type="button" class="${state === v ? "on" : ""}" aria-pressed="${state === v}" data-bk="state-${v}">${l}</button>`).join("")}</div></div><div class="bk-block"><div class="bk-label">Mi copia</div><div class="seg-btns" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Formato de tu copia">${[["none", "No la tengo"], ["paper", "Papel"], ["digital", "Digital"]].map(([v, l]) => `<button type="button" class="${(copyFmt === "none" ? "none" : copyFmt === "paper" ? "paper" : "digital") === v ? "on" : ""}" aria-pressed="${(copyFmt === "none" ? "none" : copyFmt === "paper" ? "paper" : "digital") === v}" data-bk="copy-${v}">${l}</button>`).join("")}</div>${copyFmt === "ebook" || copyFmt === "audio" ? `<div class="seg-btns" style="grid-template-columns:repeat(2,1fr);margin-top:6px" role="group" aria-label="Tipo de digital">${[["ebook", "Ebook"], ["audio", "Audiolibro"]].map(([v, l]) => `<button type="button" class="${copyFmt === v ? "on" : ""}" aria-pressed="${copyFmt === v}" data-bk="copy-${v}">${l}</button>`).join("")}</div>` : ""}${copyFmt === "paper" ? `<label class="chk"><input type="checkbox" data-bk="lent" ${shelf.ownership === "borrowed" ? "checked" : ""}> Me lo prestaron</label>` : ""}</div><div class="bk-tools"><button class="button" data-bk="list">${ico.list} Agregar a lista</button><button class="button" data-bk="quote">${ico.quote} Guardar una frase</button></div>${o.lists ? `<div class="bk-lists">${(info.lists || []).map((l) => `<button class="chip-btn ${l.has ? "on" : ""}" data-bk-list="${l.id}">${l.has ? "✓" : "＋"} ${esc(l.title)}</button>`).join("") || '<span class="quiet">Todavía no tenés listas.</span>'}<button class="chip-btn" data-bk="newlist">＋ Nueva lista</button></div>` : ""}<div class="field"><label>Tu puntuación</label>${starPicker(last?.rating || 0, "bk-stars")}</div>${journal ? `<h3 class="bk-section">Tu diario de este libro</h3><div class="journal">${journal}</div>` : ""}${otherQ.length ? `<h3 class="bk-section">Frases de otros lectores</h3>${otherQ.map((q) => `<article class="bk-review">${avatar(q.user || {})}<div><strong${pl(q.user)}>${esc(q.user?.displayName || q.user?.username || "")}</strong> <small class="quiet">${q.page ? "pág. " + esc(q.page) : ""}</small>${quoteBlock(q, false)}</div></article>`).join("")}` : ""}<h3 class="bk-section">Reseñas</h3>${reviews || '<p class="quiet">Todavía no hay reseñas de este libro.</p>'}</div>`;
+  $("#modal-content").innerHTML = `<div class="bk-sheet"><div class="bk-head">${cover(ref.cover, ref.title || "Libro")}<div><h1>${esc(ref.title || "")}</h1><div class="bk-author">${esc(ref.author || "Autoría desconocida")}</div><div class="big-rating tip" tabindex="0" data-tip="Promedio calculado solo con las puntuaciones de Bookish. No incluye otras plataformas.">${cnt ? `<strong data-count="${avg.toFixed(2)}" data-dec="1">${avg.toFixed(1).replace(".", ",")}</strong><div>${stars(Math.round(avg * 2) / 2)}<small>${cnt} ${cnt === 1 ? "puntuación" : "puntuaciones"} en Bookish ⓘ</small></div>` : "<small>Todavía sin puntuaciones en Bookish ⓘ</small>"}</div><small class="quiet">${info.readers || 0} ${info.readers === 1 ? "persona lo leyó" : "personas lo leyeron"} · ${info.readingNow || 0} leyéndolo ahora</small>${subjects.length ? `<div class="chips">${subjects.map((s) => `<span>${esc(s)}</span>`).join("")}</div>` : ""}</div></div>${desc ? `<p class="synopsis" id="synopsis">${esc(desc)}</p>${desc.length > 320 ? '<button class="text-btn" id="syn-more">Leer más</button>' : ""}` : `<p class="quiet" style="margin-top:14px">${works ? "Todavía no hay sinopsis para este libro en Open Library." : "Este libro se cargó a mano, así que no tiene sinopsis."}</p>`}<div class="bk-block"><div class="bk-label">Mi lectura</div><div class="seg-btns states" role="group" aria-label="Estado de lectura">${[["wish", "Quiero leerlo"], ["reading", "Leyendo"], ["read", "Leído"], ["left", "Abandonado"]].map(([v, l]) => `<button type="button" class="${state === v ? "on" : ""}" aria-pressed="${state === v}" data-bk="state-${v}">${l}</button>`).join("")}</div>${state === "left" ? `<button class="button primary bk-restart" data-bk="state-reading">Empezar de nuevo</button>` : ""}</div><div class="bk-block"><div class="bk-label">Mi copia</div><div class="seg-btns" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Formato de tu copia">${[["none", "No la tengo"], ["paper", "Papel"], ["digital", "Digital"]].map(([v, l]) => `<button type="button" class="${(copyFmt === "none" ? "none" : copyFmt === "paper" ? "paper" : "digital") === v ? "on" : ""}" aria-pressed="${(copyFmt === "none" ? "none" : copyFmt === "paper" ? "paper" : "digital") === v}" data-bk="copy-${v}">${l}</button>`).join("")}</div>${copyFmt === "ebook" || copyFmt === "audio" ? `<div class="seg-btns" style="grid-template-columns:repeat(2,1fr);margin-top:6px" role="group" aria-label="Tipo de digital">${[["ebook", "Ebook"], ["audio", "Audiolibro"]].map(([v, l]) => `<button type="button" class="${copyFmt === v ? "on" : ""}" aria-pressed="${copyFmt === v}" data-bk="copy-${v}">${l}</button>`).join("")}</div>` : ""}${copyFmt === "paper" ? `<label class="chk"><input type="checkbox" data-bk="lent" ${shelf.ownership === "borrowed" ? "checked" : ""}> Me lo prestaron</label>` : ""}</div><div class="bk-tools"><button class="button" data-bk="list">${ico.list} Agregar a lista</button><button class="button" data-bk="quote">${ico.quote} Guardar una frase</button></div>${o.lists ? `<div class="bk-lists">${(info.lists || []).map((l) => `<button class="chip-btn ${l.has ? "on" : ""}" data-bk-list="${l.id}">${l.has ? "✓" : "＋"} ${esc(l.title)}</button>`).join("") || '<span class="quiet">Todavía no tenés listas.</span>'}<button class="chip-btn" data-bk="newlist">＋ Nueva lista</button></div>` : ""}${left && !last ? "" : `<div class="field"><label>Tu puntuación</label>${starPicker(last?.rating || 0, "bk-stars")}</div>`}${journal ? `<h3 class="bk-section">Tu diario de este libro</h3><div class="journal">${journal}</div>` : ""}${otherQ.length ? `<h3 class="bk-section">Frases de otros lectores</h3>${otherQ.map((q) => `<article class="bk-review">${avatar(q.user || {})}<div><strong${pl(q.user)}>${esc(q.user?.displayName || q.user?.username || "")}</strong> <small class="quiet">${q.page ? "pág. " + esc(q.page) : ""}</small>${quoteBlock(q, false)}</div></article>`).join("")}` : ""}<h3 class="bk-section">Reseñas</h3>${reviews || '<p class="quiet">Todavía no hay reseñas de este libro.</p>'}</div>`;
   animateNumbers($("#modal-content"));
   if (popN) popStars($("#bk-stars"), popN);
   const again = (x) => bookPage(ref, x),
@@ -909,12 +952,19 @@ async function bookPage(ref, o = {}) {
         if (wish) {
           await api("/api/shelf", { method: "DELETE", body: JSON.stringify({ id: key }) });
           await reload(o);
-        } else if (open || done.length) toast("Ya empezaste este libro. Podés cambiarlo editando tu lectura.");
+        } else if (left && !open && !done.length) toast("Lo tenés como abandonado. Tocá «Empezar de nuevo» cuando quieras volver.");
+        else if (open || done.length) toast("Ya empezaste este libro. Podés cambiarlo editando tu lectura.");
         else if (owned) toast("Ya lo tenés en tu estantería.");
         else {
           await shelfPost("wishlist", "unread");
           await reload(o);
         }
+      } else if (bk === "state-reading" && !open && mine[0]?.abandonedAt) {
+        await restartReading(mine[0]);
+        again(o);
+      } else if (bk === "state-left") {
+        const l = !open && mine[0]?.abandonedAt ? mine[0] : null;
+        readingForm(book, { ...(open ? { leave: open } : l ? { edit: l } : { status: "left" }), after: () => again(o) });
       } else if (bk === "state-reading") {
         if (!open && (!done.length || confirm("Ya lo leíste. ¿Empezar una relectura?"))) {
           await api("/api/readings", { method: "POST", body: JSON.stringify({ book, startedAt: today(), finishedAt: "", format: "paper", medium: "own", reread: done.length > 0 }) });
@@ -1437,7 +1487,7 @@ document.addEventListener("click", async (e) => {
       if (v === "paper") s.fmts = [];
       if (v === "digital") s.lent = false;
     } else if (k === "chip") {
-      if (v === "read" || v === "unread") s.st = s.st === v ? "" : v;
+      if (v === "read" || v === "unread" || v === "left") s.st = s.st === v ? "" : v;
       else if (v === "lent") s.lent = !s.lent;
       else s.fmts = s.fmts.includes(v) ? s.fmts.filter((x) => x !== v) : [...s.fmts, v];
     } else if (k === "clear") {
@@ -1466,6 +1516,26 @@ document.addEventListener("click", async (e) => {
   if (fin) {
     const r = myReadings.find((x) => x.id === fin.dataset.finish);
     if (r) readingForm(bookOfReading(r), { finish: r });
+    return;
+  }
+  const lv = e.target.closest("[data-leave]");
+  if (lv) {
+    const r = myReadings.find((x) => x.id === lv.dataset.leave);
+    if (r) readingForm(bookOfReading(r), { leave: r });
+    return;
+  }
+  const rs = e.target.closest("[data-restart]");
+  if (rs) {
+    const r = myReadings.find((x) => x.id === rs.dataset.restart);
+    if (r)
+      try {
+        rs.disabled = true;
+        await restartReading(r);
+        refreshPage();
+      } catch (err) {
+        rs.disabled = false;
+        toast(err.message);
+      }
     return;
   }
   const er = e.target.closest("[data-edit-reading]");
@@ -1935,7 +2005,7 @@ window.addEventListener("appinstalled", () => {
 });
 syncInstallUi();
 // ---- App instalable (PWA) y botón "Actualizar" ----
-const APP_VERSION = "14";
+const APP_VERSION = "15";
 let swReg = null;
 function showUpdateBar() {
   if ($("#update-bar")) return;

@@ -513,3 +513,17 @@ strong[data-open-profile]:hover,.mini-person-info[data-open-profile]:hover stron
 .done-label{display:block;font-size:13px;margin-top:14px}
 .done-span{display:block;font:600 29px/1.15 'Playfair Display',serif;color:var(--rose);margin:2px 0 6px}
 .jr-item .stars{display:inline-block;white-space:nowrap}
+
+/* Libros abandonados */
+.now-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.activity-body .now-btns{margin-top:0}
+.now-btns .button{margin-top:12px}
+.left-span{color:#7a5a4a;font-weight:600}
+.left-why{margin-top:6px;overflow-wrap:anywhere}
+.tag.t-left{background:#f0e4dd;color:#6f4a39}
+.jr-dot.left{background:#a9806c}
+.left-hint{margin:6px 0 0}
+.seg-btns.states{grid-template-columns:repeat(4,1fr)}
+.bk-restart{margin-top:10px;width:100%}
+@media(max-width:560px){.seg-btns.states{grid-template-columns:repeat(2,1fr)}}
+.only-left+.only-left{margin-top:14px}

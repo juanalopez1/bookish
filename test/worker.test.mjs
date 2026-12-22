@@ -60,6 +60,26 @@ r = await call('a', 'POST', '/api/lists', { title: 'Top', ranked: true });
 const lid = r.d.list.id; ok(r.s === 201, 'crear lista');
 r = await call('a', 'POST', `/api/lists/${lid}/books`, { book: { key: '/works/1', title: 'Libro 1', author: 'X' } });
 ok(r.d.list.count === 1, 'agregar libro a la lista');
+// abandonar un libro
+const book2 = { key: '/works/2', title: 'Libro 2', author: 'Y' };
+r = await call('a', 'POST', '/api/readings', { book: book2, startedAt: '2026-11-01' });
+const rid = r.d.reading.id;
+r = await call('a', 'PATCH', `/api/readings/${rid}`, { abandonedAt: '2026-10-01' });
+ok(r.s === 400, 'no se puede abandonar antes de empezar');
+r = await call('a', 'PATCH', `/api/readings/${rid}`, { abandonedAt: '2026-11-20', abandonedPage: '84', abandonedReason: 'No era el momento' });
+ok(r.d.reading.abandonedAt === '2026-11-20' && r.d.reading.abandonedPage === '84' && r.d.reading.abandonedReason === 'No era el momento', 'abandonar guarda fecha, página y motivo');
+r = await call('a', 'GET', '/api/profile');
+ok(r.d.profile.readings === 1, 'un abandonado no suma como leído');
+r = await call('a', 'GET', '/api/book?id=' + encodeURIComponent('/works/2'));
+ok(r.d.readingNow === 0 && r.d.readers === 0, 'un abandonado no figura como en curso');
+r = await call('b', 'GET', '/api/profile?username=ana');
+const seen = r.d.readings.find((x) => x.id === rid);
+ok(seen.abandonedAt && !('abandonedPage' in seen) && !('abandonedReason' in seen), 'los demás no ven la página ni el motivo');
+r = await call('a', 'POST', '/api/readings', { book: book2, startedAt: '2026-12-01' });
+r = await call('a', 'GET', '/api/readings');
+ok(r.d.readings.filter((x) => x.bookId === '/works/2').length === 2, 'retomar conserva el intento anterior');
+r = await call('a', 'PATCH', `/api/readings/${rid}`, { finishedAt: '2026-11-25' });
+ok(r.d.reading.finishedAt && !r.d.reading.abandonedAt && !r.d.reading.abandonedReason, 'terminado y abandonado son excluyentes');
 // concurrencia: dos escrituras a la vez no se pisan
 const [c1, c2, c3] = await Promise.all([
   call('a', 'POST', '/api/lists', { title: 'Concurrente A' }),
