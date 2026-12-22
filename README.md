@@ -26,6 +26,7 @@ Las cuentas se comparten entre quienes usan la misma instancia del servidor. Par
 - "Olvidé mi contraseña", con un enlace por correo que dura 1 hora.
 - Perfil público con nombre y bio editables.
 - Hasta 4 libros favoritos destacados en el perfil.
+- Foto de perfil y banner, con filtro automático, reportes y una pantalla para sacar fotos.
 - Buscar perfiles, seguir y dejar de seguir.
 - Feed de lecturas, likes y comentarios.
 - Diario con reseña, valoración de media a cinco estrellas, corazón para los libros que más te gustaron, fechas, formato y procedencia.
@@ -46,3 +47,11 @@ En Cloudflare se cargan los dos como **Secret** en el Worker, en Settings → Va
 En la computadora, sin esos valores, `npm start` muestra cada correo en la consola con su enlace. Si la dirección no es `http://localhost:4173`, se indica con `APP_URL`.
 
 Bookish es una primera versión: las lecturas, listas y perfiles son públicos para las cuentas de esta instancia; todavía no hay controles de privacidad por elemento ni edición/borrado de reseñas.
+
+## Fotos de perfil y banner
+
+Se guardan en R2 y las revisa un modelo de Workers AI antes de publicarlas; si el filtro falla, la foto no se publica. Para prenderlas, creá en Cloudflare un bucket de R2 llamado `bookish-fotos` y después sacá las barras de `r2_buckets` y `ai` en `wrangler.jsonc`. Hacelo en ese orden: si el bucket no existe, falla la publicación.
+
+`ADMIN_USERNAMES`, en el mismo archivo, dice qué usuarios ven las fotos reportadas y pueden sacarlas.
+
+Para probarlas en tu computadora, sin filtro: `FOTOS_SIN_FILTRO=1 ADMIN_USERNAMES=tu_usuario npm start`.
