@@ -1,17 +1,15 @@
 // El corazón del frontend: guarda quién sos, tus libros, en qué página estás y qué ventana está abierta.
 // Las pantallas lo usan con useApp(); qué ofrece está explicado en app.ts.
-import { type ReactNode, useRef, useState } from "react";
-import type { OwnUser, Post, ProfileData, PublicProfile, Reading, ShelfBook } from "../../../shared/types.ts";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { OwnUser, Post, PublicProfile, Reading, ShelfBook } from "../../../shared/types.ts";
 import { BookSheet } from "../dialogs/BookSheet.tsx";
 import { PageError } from "../components/Heading.tsx";
 import { useInstallNotice } from "../dialogs/InstallSteps.tsx";
-import { ProfileDialog } from "../dialogs/ProfileDialog.tsx";
 import { tr, useLang } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
 import { loadPage, type PageRequest } from "../pages/index.tsx";
+import { currentStop, FIRST_PAGE, newKey, profileRequest, saveStop, type Stop } from "./address.ts";
 import { AppContext, type AppState, type ModalView, type PageView } from "./app.ts";
-
-const FIRST_PAGE: PageRequest = { page: "home", listTab: "mine", listId: "" };
 
 export function AppProvider({ children }: { children: ReactNode }) {
   useLang();
@@ -54,31 +52,71 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // ---- Páginas ----
   const [request, setRequest] = useState(FIRST_PAGE); // la página pedida: marca el botón del menú enseguida
   const [view, setView] = useState<PageView | null>(null); // la que se ve: cambia cuando llegan sus datos
-  const current = useRef({ request: FIRST_PAGE, turn: 0 });
+  const stop = useRef<Stop>({ request: FIRST_PAGE, key: 0, depth: 0 });
+  const turn = useRef(0);
+  const shownKey = useRef(0); // la parada que está en pantalla
+  const scrolls = useRef(new Map<number, number>()); // por dónde ibas en cada parada
 
-  const show = async (next: PageRequest, isRefresh: boolean) => {
-    const turn = ++current.current.turn;
-    current.current.request = next;
-    setRequest(next);
+  // Pide los datos de una parada y la muestra. Si ya estaba en pantalla, solo la actualiza.
+  const show = async (next: Stop) => {
+    const mine = ++turn.current;
+    const isRefresh = next.key === shownKey.current;
+    if (!isRefresh) scrolls.current.set(shownKey.current, scrollY);
+    stop.current = next;
+    setRequest(next.request);
     let content: ReactNode;
     try {
-      if (isRefresh && next.page === "diary") await loadOwn();
-      content = await loadPage(next);
+      if (isRefresh && next.request.page === "diary") await loadOwn();
+      content = await loadPage(next.request);
     } catch (e) {
       content = <PageError text={errorText(e)} />;
     }
-    if (turn !== current.current.turn) return; // mientras tanto pidieron otra página
-    setView((last) => ({ content, visit: (last?.visit ?? 0) + (isRefresh ? 0 : 1), entering: !isRefresh }));
+    if (mine !== turn.current) return; // mientras tanto pidieron otra página
+    shownKey.current = next.key;
+    setView({ content, visit: next.key, entering: !isRefresh, scroll: scrolls.current.get(next.key) ?? 0 });
   };
-  const goTo: AppState["goTo"] = (page) => void show({ ...current.current.request, page }, false);
-  const refresh = () => void show(current.current.request, true);
-  const openListTab: AppState["openListTab"] = (listTab) =>
-    void show({ ...current.current.request, page: "lists", listTab }, true);
+  const visit = (change: Partial<PageRequest>) => {
+    const { request, depth } = stop.current;
+    const next = { ...request, username: "", ...change };
+    // Tocar el botón de la página en la que ya estás la empieza de nuevo, sin sumar otra parada.
+    const same = next.page === request.page && next.listId === request.listId && next.username === request.username;
+    const to = { request: next, key: newKey(), depth: same ? depth : depth + 1 };
+    saveStop(to, same ? "replace" : "add");
+    return show(to);
+  };
+  const goTo: AppState["goTo"] = (page) =>
+    void visit(page === "profile" && me ? profileRequest(me.username, me.username) : { page });
+  const goBack = () => (stop.current.depth ? history.back() : goTo("home"));
+  const refresh = () => void show(stop.current);
+  const openListTab: AppState["openListTab"] = (listTab) => {
+    const next: Stop = { ...stop.current, request: { ...stop.current.request, page: "lists", listTab } };
+    saveStop(next, "replace");
+    void show(next);
+  };
   const openList = (listId: string) => {
     closeModal();
-    scrollTo(0, 0);
-    return show({ ...current.current.request, page: "list", listId }, false);
+    return visit({ page: "list", listId });
   };
+  const openProfile: AppState["openProfile"] = (username) => {
+    closeModal();
+    if (me) void visit(profileRequest(username, me.username));
+  };
+  const showCurrent = (myUsername: string) => {
+    const here = currentStop(myUsername);
+    saveStop(here, "replace");
+    return show(here);
+  };
+  // Las flechas de atrás y adelante del navegador, y los enlaces a Bookish abiertos en la misma pestaña.
+  useEffect(() => {
+    if (!me) return;
+    history.scrollRestoration = "manual"; // la posición la devolvemos nosotros, cuando llegan los datos
+    const onMove = () => {
+      closeModal();
+      void showCurrent(me.username);
+    };
+    addEventListener("popstate", onMove);
+    return () => removeEventListener("popstate", onMove);
+  }, [me?.username]);
 
   // ---- Ventanas ----
   const [modal, setModal] = useState<ModalView | null>(null);
@@ -86,20 +124,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setModal((last) => ({ content, id: (last?.id ?? 0) + 1, open: true, replaces: !!last?.open }));
   const closeModal = () => setModal((last) => last && { ...last, content: null, open: false });
   const openBook: AppState["openBook"] = (book) => openModal(<BookSheet book={book} />);
-  const openProfile = async (username: string) => {
-    if (username === me?.username) {
-      closeModal();
-      goTo("profile");
-      return;
-    }
-    try {
-      openModal(
-        <ProfileDialog data={await api<ProfileData>("/api/profile?username=" + encodeURIComponent(username))} />,
-      );
-    } catch (e) {
-      toast(errorText(e));
-    }
-  };
 
   // ---- Sesión y personas ----
   const enter = async (user: OwnUser) => {
@@ -109,20 +133,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       toast(errorText(e));
     }
-    // Un enlace compartido a una lista: #lista-<id>
-    const link = location.hash.match(/^#lista-(.+)$/);
-    if (link) void show({ ...FIRST_PAGE, page: "list", listId: decodeURIComponent(link[1]) }, false);
-    else goTo("home");
+    void showCurrent(user.username); // el inicio o, si abriste un enlace, ese perfil o esa lista
   };
   const logout = async () => {
     try {
       await api("/api/logout", { method: "POST" });
     } catch {}
     closeModal();
-    current.current.turn++;
+    turn.current++;
+    shownKey.current = 0;
+    scrolls.current.clear();
     setView(null);
     setMe(null);
-    location.hash = "";
+    history.replaceState(null, "", location.pathname);
   };
   const follow = async (username: string, following: boolean) => {
     try {
@@ -153,6 +176,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     listTab: request.listTab,
     view,
     goTo,
+    goBack,
     refresh,
     openList,
     openListTab,

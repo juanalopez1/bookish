@@ -4,7 +4,7 @@ import { Icon, type IconName } from "../components/Icon.tsx";
 import { useInstall } from "../dialogs/InstallSteps.tsx";
 import { tr } from "../i18n/index.tsx";
 import { usePwa } from "../lib/pwa.ts";
-import { type Page, useApp } from "../state/app.ts";
+import { type AppState, useApp } from "../state/app.ts";
 import { NavButton } from "./NavButton.tsx";
 
 export function Brand() {
@@ -16,7 +16,7 @@ export function Brand() {
   );
 }
 
-function NavItem({ page, icon, label }: { page: Page; icon: IconName; label: string }) {
+function NavItem({ page, icon, label }: { page: Parameters<AppState["goTo"]>[0]; icon: IconName; label: string }) {
   return (
     <NavButton page={page} className="nav-item">
       <span>
@@ -33,7 +33,15 @@ export function Sidebar() {
   const install = useInstall();
   return (
     <aside className="sidebar">
-      <a className="brand" href="#home">
+      <a
+        className="brand"
+        href="/"
+        onClick={(e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey) return; // en otra pestaña, como cualquier enlace
+          e.preventDefault();
+          goTo("home");
+        }}
+      >
         <Brand />
       </a>
       <div className="side-label">{tr("TU ESPACIO")}</div>

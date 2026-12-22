@@ -121,11 +121,6 @@ button.fav-empty:hover {
 .fav-out {
   max-height: 34vh;
 }
-.view-avatar {
-  width: 56px;
-  height: 56px;
-  font-size: 22px;
-}
 .profile-headline .more-wrap {
   margin-left: 6px;
 }

@@ -11,6 +11,9 @@ export function PageView() {
       ?.querySelectorAll<HTMLElement>(".activity-card,.shelf-book,.now-card,.list-card,.start-card")
       .forEach((card, i) => card.style.setProperty("--i", String(Math.min(i, 12))));
   }, [view]);
+  useLayoutEffect(() => {
+    if (view) scrollTo(0, view.scroll);
+  }, [view?.visit]);
   return (
     <div className={"main-inner" + (view?.entering ? " enter" : "")} key={view?.visit} ref={box}>
       {view?.content}

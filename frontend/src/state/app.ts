@@ -3,13 +3,15 @@
 import { createContext, type ReactNode, useContext } from "react";
 import type { Book, OwnUser, Post, PublicProfile, Reading, ShelfBook } from "../../../shared/types.ts";
 
-export type Page = "home" | "diary" | "shelf" | "wishlist" | "discover" | "profile" | "settings" | "lists" | "list";
+export type Page =
+  "home" | "diary" | "shelf" | "wishlist" | "discover" | "profile" | "person" | "settings" | "lists" | "list";
 export type ListTab = "mine" | "following" | "popular";
 
 export interface PageView {
   content: ReactNode;
   visit: number; // cambia cada vez que entrás a una página, para empezarla de cero
   entering: boolean; // true: entra con su animación
+  scroll: number; // a qué altura se abre: arriba de todo o, al volver atrás, donde estabas
 }
 export interface ModalView {
   content: ReactNode;
@@ -30,7 +32,8 @@ export interface AppState {
   page: Page;
   listTab: ListTab;
   view: PageView | null;
-  goTo: (page: Page) => void;
+  goTo: (page: Exclude<Page, "person" | "list">) => void; // para esas dos están openProfile y openList
+  goBack: () => void; // a la página anterior, como la flecha del navegador
   refresh: () => void; // vuelve a pedir los datos de la página actual, sin animarla de nuevo
   openList: (id: string) => Promise<void>;
   openListTab: (tab: ListTab) => void;
@@ -39,7 +42,7 @@ export interface AppState {
   openModal: (dialog: ReactNode) => void;
   closeModal: () => void;
   openBook: (book: Book) => void;
-  openProfile: (username: string) => void;
+  openProfile: (username: string) => void; // lleva a la página de esa persona
   toast: (text: string) => void;
 
   enter: (user: OwnUser) => Promise<void>; // al iniciar sesión

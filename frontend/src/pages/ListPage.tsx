@@ -76,9 +76,9 @@ export function ListPage({ list: l }: { list: BookList }) {
           >
             <Icon name={l.liked ? "heartFill" : "heart"} /> {l.likes}
           </button>
-          <a className="chip-btn" href="#list-comments">
+          <button className="chip-btn" onClick={() => document.getElementById("list-comments")?.scrollIntoView()}>
             <Icon name="comment" /> {l.comments.length}
-          </a>
+          </button>
           <button className="chip-btn" onClick={share}>
             {tr("Compartir")}
           </button>

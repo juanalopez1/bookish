@@ -1,7 +1,7 @@
 // Gente: buscar personas lectoras y libros nuevos.
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { PublicProfile } from "../../../shared/types.ts";
-import { Avatar } from "../components/Avatar.tsx";
+import { Avatar, PersonName } from "../components/Avatar.tsx";
 import { BookResults, type Results, runSearch } from "../components/BookResults.tsx";
 import { FollowButton } from "../components/FollowButton.tsx";
 import { Heading, SectionHeading } from "../components/Heading.tsx";
@@ -54,7 +54,7 @@ export function DiscoverPage({ everyone }: { everyone: PublicProfile[] }) {
             <div className="discover-result" key={u.id}>
               <Avatar user={u} />
               <div className="discover-info">
-                <strong>{u.displayName}</strong>
+                <PersonName user={u} />
                 <small>
                   @{u.username} · {tr("{n} lecturas", { n: u.readings })} · {tr("{n} seguidores", { n: u.followers })}
                 </small>

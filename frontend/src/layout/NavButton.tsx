@@ -1,6 +1,6 @@
 // Un botón que lleva a una página y se marca cuando estás ahí.
 import type { ReactNode } from "react";
-import { type Page, useApp } from "../state/app.ts";
+import { type AppState, useApp } from "../state/app.ts";
 
 export function NavButton({
   page,
@@ -8,7 +8,7 @@ export function NavButton({
   label,
   children,
 }: {
-  page: Page;
+  page: Parameters<AppState["goTo"]>[0];
   className?: string;
   label?: string;
   children: ReactNode;
