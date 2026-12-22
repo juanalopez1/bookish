@@ -1,7 +1,7 @@
 'use strict';
 // Lógica de Bookish, independiente de dónde corre (servidor Node o Cloudflare Worker).
 // Recibe la base en memoria (db), las sesiones, cómo guardar (persist) y cómo manejar contraseñas (auth).
-const { verificationEmail } = require('./email.js');
+const { verificationEmail, resetEmail } = require('./email.js');
 const VERIFY_HOURS = 24, RESEND_WAIT_MS = 60 * 1000, EMAILS_PER_DAY = 6;
 const EMPTY_DB = () => ({ users: [], shelves: [], readings: [], posts: [], follows: [], likes: [], comments: [], postLikes: [], postComments: [], lists: [], listLikes: [], listComments: [] });
 // sendMail manda un correo y responde si salió (null: el envío no está configurado). baseUrl es la dirección de la app para los enlaces.
@@ -27,10 +27,12 @@ const ownUser = u => u ? { ...safeUser(u), email:u.email||'', emailVerified:!!u.
 const validEmail = e => e.length<=254 && /^[^\s@,;:<>"()\[\]\\]+@[^\s@,;:<>"()\[\]\\]+\.[^\s@,;:<>"()\[\]\\]+$/.test(e);
 const emailTaken = (email, u) => db.users.some(x=>x!==u&&x.email===email);
 const sha256 = async t => [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const sentToday = u => u.emailSends?.day===new Date().toISOString().slice(0,10) ? u.emailSends.count : 0;
+// Cada tipo de correo tiene su tope diario (emailSends, resetSends), así pedir uno no gasta el otro.
+const sentToday = (u, k='emailSends') => u[k]?.day===new Date().toISOString().slice(0,10) ? u[k].count : 0;
+const countSend = (u, k='emailSends') => { u[k]={day:new Date().toISOString().slice(0,10),count:sentToday(u,k)+1}; };
 // Prepara el enlace (en la base queda solo su hash) y devuelve cómo mandarlo; se manda recién después de guardar.
 async function prepareVerification(u, email) {
-  const token=uid()+uid(); u.emailToken={hash:await sha256(token),email,sentAt:Date.now(),expiresAt:Date.now()+VERIFY_HOURS*3600000}; u.emailSends={day:new Date().toISOString().slice(0,10),count:sentToday(u)+1};
+  const token=uid()+uid(); u.emailToken={hash:await sha256(token),email,sentAt:Date.now(),expiresAt:Date.now()+VERIFY_HOURS*3600000}; countSend(u);
   return () => sendMail({ to:email, ...verificationEmail({ name:u.displayName, username:u.username, link:`${baseUrl}/?verificar=${token}`, hours:VERIFY_HOURS }) });
 }
 function send(res, status, body, extra={}) { res.writeHead(status, { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store', ...extra }); res.end(JSON.stringify(body)); }
@@ -50,18 +52,32 @@ async function api(req,res,url) {
   if(p==='/api/register'&&method==='POST') { const b=await body(req), username=String(b.username||'').trim().toLowerCase(), email=String(b.email||'').trim().toLowerCase(), password=String(b.password||''); if(!/^[a-z0-9_]{3,20}$/.test(username)) return fail(res,400,'El usuario debe tener 3 a 20 caracteres (letras, números o _).'); if(!validEmail(email)) return fail(res,400,'Ingresá un email válido.'); if(password.length<8) return fail(res,400,'La contraseña debe tener al menos 8 caracteres.'); if(db.users.some(u=>u.username===username||u.email===email)) return fail(res,409,'Ese usuario o email ya está registrado.'); const cred=await auth.hash(password), u={id:uid(),username,email,...cred,displayName:String(b.displayName||username).trim().slice(0,50),bio:'',createdAt:new Date().toISOString()}; db.users.push(u); const mail=sendMail&&await prepareVerification(u,email); await persist(); const emailSent=mail?await mail():false; const token=uid(); sessions.set(token,u.id); cookie(res,token); return send(res,201,{user:ownUser(u),emailSent}); }
   if(p==='/api/login'&&method==='POST') { const b=await body(req), key=String(b.login||'').trim().toLowerCase(), u=db.users.find(x=>x.username===key||x.email===key); if(!u) return fail(res,401,'Usuario/email o contraseña incorrectos.'); if(!(await auth.verify(String(b.password||''),u))) return fail(res,401,'Usuario/email o contraseña incorrectos.'); const token=uid();sessions.set(token,u.id);cookie(res,token);return send(res,200,{user:ownUser(u)}); }
   if(p==='/api/logout'&&method==='POST'){const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('bookish_session='))?.slice(16);if(token)sessions.delete(token);cookie(res);return send(res,200,{ok:true});}
-  if(p==='/api/me'&&method==='GET') return send(res,200,{user:ownUser(user)});
+  if(p==='/api/me'&&method==='GET') return send(res,200,{user:ownUser(user),canSendEmail:!!sendMail});
   // Sin sesión a propósito: el enlace del correo se puede abrir en otro navegador.
   if(p==='/api/email/verify'&&method==='POST') { const b=await body(req), hash=await sha256(String(b.token||'')), u=db.users.find(x=>x.emailToken?.hash===hash), t=u?.emailToken;
     if(!t||t.expiresAt<Date.now()||(t.email!==u.email&&t.email!==u.pendingEmail)) return fail(res,400,'Este enlace ya se usó o venció. Pedí uno nuevo desde Configuración.');
     if(emailTaken(t.email,u)) return fail(res,409,'Ese correo ya lo usa otra cuenta.');
     u.email=t.email; u.emailVerifiedAt=new Date().toISOString(); delete u.pendingEmail; delete u.emailToken; await persist(); return send(res,200,{email:u.email}); }
+  // Responde siempre lo mismo, exista o no la cuenta, para no revelar quién tiene una.
+  if(p==='/api/password/forgot'&&method==='POST') { const b=await body(req), key=String(b.login||'').trim().toLowerCase().replace(/^@/,'');
+    if(!sendMail) return fail(res,503,'Todavía no se pueden mandar correos. Probá más adelante.');
+    if(!key) return fail(res,400,'Escribí tu usuario o tu email.');
+    const u=db.users.find(x=>x.username===key||x.email===key);
+    if(u?.email&&Date.now()-(u.resetToken?.sentAt||0)>=RESEND_WAIT_MS&&sentToday(u,'resetSends')<EMAILS_PER_DAY) { const token=uid()+uid(); u.resetToken={hash:await sha256(token),email:u.email,sentAt:Date.now(),expiresAt:Date.now()+3600000}; countSend(u,'resetSends'); await persist(); await sendMail({ to:u.email, ...resetEmail({ name:u.displayName, username:u.username, link:`${baseUrl}/?clave=${token}` }) }); }
+    return send(res,200,{ok:true}); }
+  if(p==='/api/password/reset'&&method==='POST') { const b=await body(req), next=String(b.next||''), hash=await sha256(String(b.token||'')), u=db.users.find(x=>x.resetToken?.hash===hash), t=u?.resetToken;
+    if(!t||t.expiresAt<Date.now()||t.email!==u.email) return fail(res,400,'Este enlace ya se usó o venció. Pedí uno nuevo.');
+    if(next.length<8) return fail(res,400,'La contraseña nueva debe tener al menos 8 caracteres.');
+    Object.assign(u,await auth.hash(next)); delete u.resetToken;
+    // Quien abrió el enlace recibió el correo, así que también queda confirmado.
+    if(!u.emailVerifiedAt) { u.emailVerifiedAt=new Date().toISOString(); delete u.emailToken; }
+    await persist(); await endOtherSessions(u.id,''); const token=uid(); sessions.set(token,u.id); cookie(res,token); return send(res,200,{user:ownUser(u)}); }
   if(!user) return fail(res,401,'Iniciá sesión para continuar.');
   if(p==='/api/password'&&method==='POST') { const b=await body(req), next=String(b.next||'');
     if(next.length<8) return fail(res,400,'La contraseña nueva debe tener al menos 8 caracteres.');
     if(!(await auth.verify(String(b.current||''),user))) return fail(res,400,'La contraseña actual no es correcta.');
     if(next===b.current) return fail(res,400,'La contraseña nueva tiene que ser distinta de la actual.');
-    Object.assign(user,await auth.hash(next)); await persist(); await endOtherSessions(user.id,sessionToken(req)); return send(res,200,{ok:true}); }
+    Object.assign(user,await auth.hash(next)); delete user.resetToken; await persist(); await endOtherSessions(user.id,sessionToken(req)); return send(res,200,{ok:true}); }
   if(p==='/api/email'&&method==='POST') { const b=await body(req), email=String(b.email||'').trim().toLowerCase();
     if(!validEmail(email)) return fail(res,400,'Ingresá un email válido.');
     if(!(await auth.verify(String(b.password||''),user))) return fail(res,400,'La contraseña no es correcta.');

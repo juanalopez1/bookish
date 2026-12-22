@@ -169,9 +169,19 @@ function toast(s) {
   setTimeout(() => t.classList.remove("show"), 2100);
 }
 async function init() {
+  const resetToken = takeParam("clave");
+  if (resetToken) {
+    canSendEmail = true;
+    syncForgotLink();
+    showAuth();
+    authStep("reset", resetToken);
+    return;
+  }
   const verified = await verifyFromLink();
   try {
     const d = await api("/api/me");
+    canSendEmail = !!d.canSendEmail;
+    syncForgotLink();
     if (d.user) {
       me = d.user;
       await showApp();
@@ -1595,6 +1605,7 @@ $$(".auth-tab").forEach(
       $$(".auth-tab").forEach((x) => x.classList.toggle("active", x === t));
       $("#name-field").classList.toggle("hidden", authMode !== "register");
       $("#email-field").classList.toggle("hidden", authMode !== "register");
+      syncForgotLink();
       $("#auth-login").placeholder =
         authMode === "login" ? "@tuusuario o tu email" : "@tuusuario";
       $("#auth-submit").innerHTML =
@@ -2097,11 +2108,68 @@ document.addEventListener("submit", async (e) => {
   }
 });
 // ---- Cuenta: correo y contraseña ----
+// Los enlaces de los correos sirven una sola vez: el código se saca de la barra para que no quede en el historial.
+function takeParam(name) {
+  const v = new URLSearchParams(location.search).get(name);
+  if (v) history.replaceState(null, "", location.pathname + location.hash);
+  return v;
+}
+// Sin el envío de correos configurado, "¿Olvidaste tu contraseña?" no se muestra: el enlace no llegaría nunca.
+let canSendEmail = false;
+function syncForgotLink() {
+  $("#forgot-link").classList.toggle("hidden", !canSendEmail || authMode === "register");
+}
+// Pasos de "Olvidé mi contraseña" en la pantalla de entrada: "forgot" pide el enlace y "reset" elige la nueva.
+function authStep(kind, token) {
+  $("#auth-step")?.remove();
+  $("#auth-note")?.remove();
+  $(".auth-tabs").classList.toggle("hidden", !!kind);
+  $("#auth-form").classList.toggle("hidden", !!kind);
+  if (!kind) return;
+  const forgot = kind === "forgot",
+    fields = forgot
+      ? '<div class="field"><label for="step-login">Usuario o email</label><input id="step-login" name="login" placeholder="@tuusuario o tu email" autocomplete="username" required></div>'
+      : passField("next", "Contraseña nueva", "new-password", 'minlength="8" placeholder="Al menos 8 caracteres"') + passField("repeat", "Repetí la contraseña nueva", "new-password");
+  $("#auth-form").insertAdjacentHTML("afterend", `<form id="auth-step" class="auth-step"><h2>${forgot ? "¿Olvidaste tu contraseña?" : "Elegí una contraseña nueva"}</h2><p>${forgot ? "Te mandamos un enlace por correo para que elijas otra." : "Al guardarla entrás a tu cuenta y se cierra la sesión en tus otros dispositivos."}</p>${fields}<button class="button primary auth-submit">${forgot ? "Mandarme el enlace" : "Guardar y entrar"} <span>→</span></button><div class="auth-error" role="alert"></div><button type="button" class="text-btn" data-auth-step="">← Volver a iniciar sesión</button></form>`);
+  const form = $("#auth-step"),
+    err = form.querySelector(".auth-error"),
+    btn = form.querySelector(".auth-submit");
+  if (forgot) form.elements.login.value = $("#auth-login").value;
+  form.querySelector("input").focus();
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.textContent = "";
+    const fd = new FormData(form);
+    btn.disabled = true;
+    try {
+      if (forgot) {
+        await api("/api/password/forgot", { method: "POST", body: JSON.stringify({ login: fd.get("login") }) });
+        authStep("");
+        authNote("Revisá tu correo", "Si hay una cuenta con ese dato, te mandamos un enlace que dura 1 hora. Si no lo ves en unos minutos, fijate en spam o pedí otro.");
+      } else {
+        if (fd.get("next") !== fd.get("repeat")) throw Error("Las contraseñas no coinciden.");
+        me = (await api("/api/password/reset", { method: "POST", body: JSON.stringify({ token, next: fd.get("next") }) })).user;
+        authStep("");
+        await showApp();
+        toast("Contraseña cambiada");
+      }
+    } catch (x) {
+      err.textContent = x.message;
+    }
+    btn.disabled = false;
+  });
+}
+function authNote(title, text) {
+  $("#auth-note")?.remove();
+  $(".auth-tabs").insertAdjacentHTML("beforebegin", `<div class="auth-note" id="auth-note" role="status"><strong>${esc(title)}</strong><span>${esc(text)}</span></div>`);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-auth-step]");
+  if (b) authStep(b.dataset.authStep);
+});
 async function verifyFromLink() {
-  const token = new URLSearchParams(location.search).get("verificar");
+  const token = takeParam("verificar");
   if (!token) return null;
-  // El enlace sirve una sola vez: se saca de la barra para que no quede en el historial.
-  history.replaceState(null, "", location.pathname + location.hash);
   try {
     return { ok: true, text: `${(await api("/api/email/verify", { method: "POST", body: JSON.stringify({ token }) })).email} ya es el correo de tu cuenta.` };
   } catch (e) {
@@ -2114,8 +2182,7 @@ function showVerifyResult(v) {
     openModal(title, "TU CUENTA", `<p class="acc-text">${esc(v.text)}</p><div class="modal-actions"><button type="button" class="button primary" data-close>Listo</button></div>`);
     return;
   }
-  $("#auth-note")?.remove();
-  $(".auth-tabs").insertAdjacentHTML("beforebegin", `<div class="auth-note" id="auth-note" role="status"><strong>${title}</strong><span>${esc(v.text)}${v.ok ? " Iniciá sesión para seguir." : ""}</span></div>`);
+  authNote(title, v.text + (v.ok ? " Iniciá sesión para seguir." : ""));
 }
 const needsVerify = () => !!me?.canVerifyEmail && !!me.email && !me.emailVerified;
 function verifyCardHtml() {
