@@ -45,4 +45,7 @@ export async function saveSessions(DB, added, removed) {
   if (added.size) st.push(DB.prepare('DELETE FROM sessions WHERE created_at < ?').bind(Date.now() - SESSION_MS));
   if (st.length) await DB.batch(st);
 }
+export async function deleteOtherSessions(DB, userId, keep) {
+  await DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token <> ?').bind(userId, keep).run();
+}
 export { COLLECTIONS };

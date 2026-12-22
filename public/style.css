@@ -549,3 +549,19 @@ button.fav-empty:hover{background:var(--rose-soft);color:var(--rose)}
 .bk-restart{margin-top:10px;width:100%}
 @media(max-width:560px){.seg-btns.states{grid-template-columns:repeat(2,1fr)}}
 .only-left+.only-left{margin-top:14px}
+
+/* Configuración: cuenta */
+.acc-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 18px}
+.acc-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.acc-row+.acc-row{border-top:1px solid var(--line)}
+.acc-copy{min-width:0}
+.acc-copy strong{font-size:14px}
+.acc-copy p,.acc-text{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.acc-value{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px;font-size:14px;color:var(--ink)}
+.acc-mail{overflow-wrap:anywhere}
+.acc-tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted)}
+.acc-tag.ok{background:var(--sage-soft);color:var(--rose)}
+.acc-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:0 0 auto}
+.acc-actions .button{min-height:44px}
+.auth-note{display:flex;flex-direction:column;gap:4px;padding:14px 16px;margin:0 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--rose-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:700px){.acc-row{flex-direction:column;align-items:stretch}.acc-actions{justify-content:flex-start}}
