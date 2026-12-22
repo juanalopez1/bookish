@@ -37,6 +37,8 @@ const cover = (src, title, ref = "") =>
 const svg = (d, size = 18) => `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ico = {
   gear: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', 20),
+  camera: svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  flag: svg('<path d="M6 21V4h12l-3 4.5 3 4.5H6"/>'),
   heart: svg('<path d="M12 20s-7-4.4-7-10a4.2 4.2 0 0 1 7-3 4.2 4.2 0 0 1 7 3c0 5.6-7 10-7 10z"/>'),
   heartFill: svg('<path d="M12 20s-7-4.4-7-10a4.2 4.2 0 0 1 7-3 4.2 4.2 0 0 1 7 3c0 5.6-7 10-7 10z" fill="currentColor"/>'),
   comment: svg('<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'),
@@ -62,8 +64,8 @@ const moreMenu = (items) => `<div class="more-wrap"><button class="action-btn mo
 function pl(u) {
   return u?.username ? ` data-open-profile="${esc(u.username)}"` : "";
 }
-const avatar = (u, cls = "avatar") =>
-  `<div class="${cls}"${pl(u)}>${esc((u?.displayName || u?.username || "b").trim().charAt(0).toUpperCase())}</div>`;
+const avatarFace = (u) => (u?.avatar ? `<img src="${esc(u.avatar)}" alt="">` : esc((u?.displayName || u?.username || "b").trim().charAt(0).toUpperCase()));
+const avatar = (u, cls = "avatar") => `<div class="${cls}"${pl(u)}>${avatarFace(u)}</div>`;
 const fmtRate = (n) => String(n).replace(".", ",");
 const stars = (n) =>
   n
@@ -188,12 +190,7 @@ async function showApp() {
   $("#auth-screen").classList.remove("visible");
   $("#small-name").textContent = me.displayName;
   $("#small-handle").textContent = "@" + me.username;
-  $("#small-avatar").textContent = (me.displayName || me.username)
-    .charAt(0)
-    .toUpperCase();
-  $("#mobile-profile").textContent = (me.displayName || me.username)
-    .charAt(0)
-    .toUpperCase();
+  $("#small-avatar").innerHTML = $("#mobile-profile").innerHTML = avatarFace(me);
   try {
     await Promise.all([loadOwn(), loadSuggestions()]);
   } catch (e) {
@@ -356,7 +353,7 @@ async function renderPageCore(page, keep) {
             html: postActivity(x),
           })),
         ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      root.innerHTML = `<div class="profile-cover">${avatar(me, "avatar profile-avatar")}<button class="button profile-edit" data-action="edit-profile">Editar perfil</button></div><div class="profile-headline"><div><h1>${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div></div><p class="profile-bio">${esc(p.bio) || "Sumá una pequeña bio para que la comunidad te conozca."}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> lecturas</span><span><strong data-count="${p.followers}">${p.followers}</strong> seguidores</span><span><strong data-count="${p.followingCount}">${p.followingCount}</strong> siguiendo</span><span><strong>${avg ? avg.toFixed(1) : "—"}</strong> promedio</span></div>${favoritesHtml(p.favorites, true)}<div class="section-heading"><h2>Actividad</h2><button data-page="diary">Ver diario →</button></div>${items.length ? items.map((x) => x.html).join("") : empty("📖", "Todavía no hay actividad", "Tu perfil va a guardar tus lecturas y publicaciones.")}`;
+      root.innerHTML = `<div class="profile-cover${me.banner ? " has-banner" : ""}">${bannerImg(me)}${avatar(me, "avatar profile-avatar")}${me.canUploadPhotos ? photoButton("avatar") + photoButton("banner") : ""}<button class="button profile-edit" data-action="edit-profile">Editar perfil</button></div><div class="profile-headline"><div><h1>${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div></div><p class="profile-bio">${esc(p.bio) || "Sumá una pequeña bio para que la comunidad te conozca."}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> lecturas</span><span><strong data-count="${p.followers}">${p.followers}</strong> seguidores</span><span><strong data-count="${p.followingCount}">${p.followingCount}</strong> siguiendo</span><span><strong>${avg ? avg.toFixed(1) : "—"}</strong> promedio</span></div>${me.reportedPhotos ? `<button type="button" class="button reported-btn" data-photo-reports>${ico.flag} Fotos reportadas (${me.reportedPhotos})</button>` : ""}${favoritesHtml(p.favorites, true)}<div class="section-heading"><h2>Actividad</h2><button data-page="diary">Ver diario →</button></div>${items.length ? items.map((x) => x.html).join("") : empty("📖", "Todavía no hay actividad", "Tu perfil va a guardar tus lecturas y publicaciones.")}`;
       root.insertAdjacentHTML("beforeend", `<div class="app-version"><span>Bookish v${APP_VERSION}</span><button class="text-btn" data-action="check-update">Buscar actualizaciones</button><button class="text-btn" data-action="logout">Cerrar sesión</button></div>`);
     } else if (page === "settings") {
       root.innerHTML = `${heading("TU ESPACIO", "Configuración", "")}${accountSettingsHtml()}`;
@@ -1547,7 +1544,7 @@ function profileView(username) {
       openModal(
         p.displayName.toUpperCase(),
         "PERFIL LECTOR",
-        `<div class="profile-headline">${avatar(p)}<div style="flex:1;margin-left:10px"><h1 style="font-size:20px">${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div>${p.username === me.username ? "" : `<button class="button small ${p.following ? "" : "soft"}" data-follow="${esc(p.username)}">${p.following ? "Siguiendo" : "Seguir"}</button>`}</div><p class="profile-bio">${esc(p.bio || "Todavía no agregó una bio.")}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> lecturas</span><span><strong data-count="${p.followers}">${p.followers}</strong> seguidores</span></div>${favoritesHtml(p.favorites)}<div class="section-heading"><h2>Actividad reciente</h2></div>${
+        `${p.banner ? `<div class="profile-cover has-banner in-modal">${bannerImg(p)}</div>` : ""}<div class="profile-headline">${avatar(p, "avatar view-avatar")}<div style="flex:1;margin-left:10px"><h1 style="font-size:20px">${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div>${p.username === me.username ? "" : `<button class="button small ${p.following ? "" : "soft"}" data-follow="${esc(p.username)}">${p.following ? "Siguiendo" : "Seguir"}</button>${photoMenu(p)}`}</div><p class="profile-bio">${esc(p.bio || "Todavía no agregó una bio.")}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> lecturas</span><span><strong data-count="${p.followers}">${p.followers}</strong> seguidores</span></div>${favoritesHtml(p.favorites)}<div class="section-heading"><h2>Actividad reciente</h2></div>${
           entries
             .slice(0, 8)
             .map((x) => x.html)
@@ -2181,6 +2178,164 @@ document.addEventListener("click", async (e) => {
     }
     b.disabled = false;
   }
+});
+// ---- Foto de perfil y banner ----
+// Tamaño en que se guarda cada una: se achican acá, antes de subirlas.
+const PHOTO = {
+  avatar: { name: "foto de perfil", w: 400, h: 400 },
+  banner: { name: "banner", w: 1200, h: 400 },
+};
+const bannerImg = (u) => (u.banner ? `<img class="cover-img" src="${esc(u.banner)}" alt="">` : "");
+const photoButton = (kind) => `<button type="button" class="photo-btn photo-btn-${kind}" data-photo-edit="${kind}" aria-label="Cambiar ${PHOTO[kind].name}">${ico.camera}</button>`;
+// En el perfil de otra persona: reportar, y sacar la foto para quien administra.
+function photoMenu(p) {
+  const kinds = Object.keys(PHOTO).filter((k) => p[k]);
+  if (!kinds.length) return "";
+  return moreMenu(
+    kinds
+      .map((k) => {
+        const at = `data-photo-user="${esc(p.username)}" data-photo-url="${esc(p[k])}"`;
+        return `<button role="menuitem" data-photo-report="${k}" ${at}>${ico.flag} Reportar ${PHOTO[k].name}</button>${me.isAdmin ? `<button role="menuitem" class="danger" data-photo-remove="${k}" ${at}>${ico.trash} Sacar ${PHOTO[k].name}</button>` : ""}`;
+      })
+      .join(""),
+  );
+}
+function photoModal(kind) {
+  const { name } = PHOTO[kind],
+    now = me[kind];
+  openModal(
+    kind === "avatar" ? "Foto de perfil" : "Banner",
+    "TU PERFIL",
+    `${now ? `<img class="photo-now photo-now-${kind}" src="${esc(now)}" alt="Tu ${name}">` : ""}<p class="photo-note">La ven las demás personas de Bookish. Antes de publicarla pasa por un filtro automático que rechaza fotos ofensivas.</p><div class="modal-actions">${now ? `<button type="button" class="button" data-photo-remove="${kind}">Sacar</button>` : ""}<label class="button primary photo-pick">${now ? "Elegir otra" : "Elegir foto"}<input type="file" accept="image/jpeg,image/png,image/webp"></label></div>`,
+  );
+  $("#modal-content input[type=file]").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    try {
+      await img.decode();
+    } catch {
+      return toast("No pudimos abrir esa foto. Probá con otra.");
+    }
+    cropModal(kind, img);
+  };
+}
+// Encuadre: la foto siempre cubre todo el recorte; se mueve arrastrando y se acerca con la barra.
+function cropModal(kind, img) {
+  const { name, w, h } = PHOTO[kind],
+    base = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  openModal(
+    kind === "avatar" ? "Encuadrá tu foto" : "Encuadrá tu banner",
+    "TU PERFIL",
+    `<form><canvas class="crop crop-${kind}" width="${w}" height="${h}" tabindex="0" role="img" aria-label="Tu ${name}. Movela arrastrando o con las flechas."></canvas><div class="field"><label for="crop-zoom">Acercar</label><input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1"></div><div class="modal-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button primary">Guardar</button></div></form>`,
+    async (_, form) => {
+      const btn = form.querySelector(".primary");
+      if (btn.disabled) throw Error("Ya la estamos subiendo.");
+      btn.disabled = true;
+      btn.textContent = "Revisando la foto…";
+      try {
+        const data = canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+        me = (await api("/api/photo", { method: "PUT", body: JSON.stringify({ kind, data }) })).user;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar";
+      }
+      URL.revokeObjectURL(img.src);
+      photosChanged();
+      toast(kind === "avatar" ? "Foto de perfil actualizada" : "Banner actualizado");
+    },
+  );
+  const canvas = $("#modal-content canvas"),
+    ctx = canvas.getContext("2d");
+  let zoom = 1,
+    cx = 0.5,
+    cy = 0.5;
+  const draw = () => {
+    const iw = img.naturalWidth * base * zoom,
+      ih = img.naturalHeight * base * zoom,
+      keep = (c, view, size) => Math.min(1 - view / size / 2, Math.max(view / size / 2, c));
+    cx = keep(cx, w, iw);
+    cy = keep(cy, h, ih);
+    // Fondo blanco: las fotos con transparencia se guardan en JPEG, que no la tiene.
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, w / 2 - cx * iw, h / 2 - cy * ih, iw, ih);
+  };
+  const move = (dx, dy) => {
+    cx -= dx / (img.naturalWidth * base * zoom);
+    cy -= dy / (img.naturalHeight * base * zoom);
+    draw();
+  };
+  canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove = (e) => {
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    const k = w / canvas.clientWidth;
+    move(e.movementX * k, e.movementY * k);
+  };
+  canvas.onkeydown = (e) => {
+    const d = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    move(...d);
+  };
+  $("#crop-zoom").oninput = (e) => {
+    zoom = +e.target.value;
+    draw();
+  };
+  draw();
+}
+function photosChanged() {
+  $("#small-avatar").innerHTML = $("#mobile-profile").innerHTML = avatarFace(me);
+  refreshPage();
+}
+function reportModal(kind, username) {
+  openModal(
+    `Reportar ${PHOTO[kind].name}`,
+    "@" + username.toUpperCase(),
+    `<form><p class="photo-note">Vamos a revisarla. La otra persona no se entera de quién la reportó.</p><div class="field"><label for="report-reason">¿Qué tiene de malo? (opcional)</label><textarea id="report-reason" name="reason" maxlength="300"></textarea></div><div class="modal-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button primary">Reportar</button></div></form>`,
+    async (fd) => {
+      await api("/api/reports", { method: "POST", body: JSON.stringify({ kind, username, reason: fd.get("reason") }) });
+      toast("Gracias, ya nos llegó tu reporte");
+    },
+  );
+}
+async function reportsModal() {
+  const { items } = await api("/api/reports");
+  if (!items.length) {
+    $("#modal").classList.remove("open");
+    return toast("No quedan fotos reportadas");
+  }
+  openModal(
+    "Fotos reportadas",
+    "ADMINISTRACIÓN",
+    items
+      .map(
+        (x) =>
+          `<article class="report-item"><img class="photo-now photo-now-${x.kind}" src="${esc(x.photo)}" alt="${esc(PHOTO[x.kind].name)} reportada"><div><strong>${esc(x.user?.displayName)}</strong> <small>@${esc(x.user?.username)} · ${PHOTO[x.kind].name}</small></div>${x.reports.map((r) => `<p class="photo-note">@${esc(r.user?.username)}: ${esc(r.reason) || "sin motivo"}</p>`).join("")}<div class="modal-actions"><button type="button" class="button" data-photo-keep="${esc(x.photo)}">Está bien, dejarla</button><button type="button" class="button primary" data-photo-remove="${x.kind}" data-photo-user="${esc(x.user?.username)}" data-photo-url="${esc(x.photo)}" data-from-reports>Sacarla</button></div></article>`,
+      )
+      .join(""),
+  );
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-photo-edit],[data-photo-report],[data-photo-remove],[data-photo-keep],[data-photo-reports]");
+  if (!b) return;
+  const d = b.dataset;
+  try {
+    if (d.photoEdit) return photoModal(d.photoEdit);
+    if (d.photoReport) return reportModal(d.photoReport, d.photoUser);
+    if ("photoReports" in d) return await reportsModal();
+    b.disabled = true;
+    const send = (path, body) => api(path, { method: "DELETE", body: JSON.stringify(body) });
+    me = (d.photoKeep ? await send("/api/reports", { photo: d.photoKeep }) : await send("/api/photo", { kind: d.photoRemove, username: d.photoUser, photo: d.photoUrl })).user;
+    photosChanged();
+    if (d.photoKeep || "fromReports" in d) await reportsModal();
+    else $("#modal").classList.remove("open");
+    if (d.photoRemove) toast("Listo, la sacamos");
+  } catch (err) {
+    toast(err.message);
+  }
+  b.disabled = false;
 });
 // ---- Instalar la app en el celu ----
 let installEvt = null;

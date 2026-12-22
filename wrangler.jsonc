@@ -9,4 +9,10 @@
     "run_worker_first": ["/api/*"], // marca que requests pasan por el worker (back)
   },
   "d1_databases": [{ "binding": "DB", "database_name": "bookish" }],
+  // quién ve las fotos reportadas y puede sacarlas (usuarios de Bookish, separados por coma)
+  "vars": { "ADMIN_USERNAMES": "juani" },
+  // Fotos de perfil y banner. Primero hay que crear en Cloudflare el bucket de R2 "bookish-fotos";
+  // después, sacar las barras de estas dos líneas. Sin ellas la app anda igual, pero sin fotos.
+  // "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "bookish-fotos" }],
+  // "ai": { "binding": "AI" },
 }
