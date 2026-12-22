@@ -60,6 +60,17 @@ r = await call('a', 'POST', '/api/lists', { title: 'Top', ranked: true });
 const lid = r.d.list.id; ok(r.s === 201, 'crear lista');
 r = await call('a', 'POST', `/api/lists/${lid}/books`, { book: { key: '/works/1', title: 'Libro 1', author: 'X' } });
 ok(r.d.list.count === 1, 'agregar libro a la lista');
+// favoritos del perfil
+const fav = (n) => ({ key: '/works/' + n, title: 'Libro ' + n, author: 'X', cover: '' });
+r = await call('b', 'GET', '/api/profile?username=ana');
+ok(r.d.profile.favorites.length === 0, 'perfil sin favoritos devuelve una lista vacía');
+r = await call('a', 'PUT', '/api/favorites', { books: [3, 1, 2, 4, 3].map(fav) });
+ok(r.s === 200 && r.d.favorites.length === 4, 'guardar 4 favoritos sin repetidos');
+r = await call('a', 'PUT', '/api/favorites', { books: [1, 2, 3, 4, 5].map(fav) });
+ok(r.s === 400, 'no deja elegir más de 4 favoritos');
+await call('a', 'PATCH', '/api/profile', { displayName: 'Ana', bio: 'hola' });
+r = await call('b', 'GET', '/api/profile?username=ana');
+ok(r.d.profile.favorites.map((b) => b.key).join() === '/works/3,/works/1,/works/2,/works/4', 'otra persona ve los favoritos en orden');
 // concurrencia: dos escrituras a la vez no se pisan
 const [c1, c2, c3] = await Promise.all([
   call('a', 'POST', '/api/lists', { title: 'Concurrente A' }),

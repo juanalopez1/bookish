@@ -480,6 +480,17 @@ strong[data-open-profile]:hover,.mini-person-info[data-open-profile]:hover stron
 .acct-item small{color:var(--muted);margin-left:4px}
 .acct-item.out{color:#9b3d33;margin-top:8px}
 .logout-btn{width:100%;background:transparent;color:var(--ink);border:1px solid var(--line);margin:8px 0 2px;min-height:40px}
+/* 4 libros favoritos del perfil */
+.fav-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:520px}
+.fav-slot{position:relative;min-width:0}
+.fav-slot .book-cover{display:grid;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+.fav-slot [data-open-book]{cursor:pointer}
+.fav-empty{display:grid;place-items:center;width:100%;aspect-ratio:2/3;padding:0;border:1.5px dashed #b9c5b6;border-radius:4px;background:transparent;color:var(--muted);font:600 18px "Playfair Display",Georgia,serif}
+button.fav-empty:hover{background:var(--rose-soft);color:var(--rose)}
+.fav-slot .lb-ctl{margin-top:6px}
+.fav-rm{position:absolute;top:-8px;right:-8px;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-size:18px;line-height:1;box-shadow:0 2px 8px #0003}
+#fav-slots{margin:4px 0 18px}
+.fav-out{max-height:34vh}
 /* wishlist prolija */
 .wish-book{position:relative}
 .wish-book .wish-actions{display:block;margin-top:auto;padding-top:8px}

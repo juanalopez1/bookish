@@ -23,6 +23,7 @@ Las cuentas se comparten entre quienes usan la misma instancia del servidor. Par
 
 - Registro, inicio y cierre de sesión; contraseñas con hash scrypt.
 - Perfil público con nombre y bio editables.
+- Hasta 4 libros favoritos destacados en el perfil.
 - Buscar perfiles, seguir y dejar de seguir.
 - Feed de lecturas, likes y comentarios.
 - Diario con reseña, valoración de media a cinco estrellas, fechas, formato y procedencia.
