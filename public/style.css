@@ -576,18 +576,17 @@ button.fav-empty:hover{background:var(--rose-soft);color:var(--rose)}
 .cover-img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
 .view-avatar{width:56px;height:56px;font-size:22px}
 .profile-headline .more-wrap{margin-left:6px}
-.photo-btn{position:absolute;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink)}
-.photo-btn::after{content:"";position:absolute;inset:-5px}
-.photo-btn-avatar{left:66px;bottom:-38px;width:30px;height:30px}
-.photo-btn-avatar .ico{width:15px;height:15px}
-.photo-btn-banner{right:13px;top:13px}
+.photo-tap{position:absolute;padding:0 16px;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer}
+.photo-tap:hover{background:#0000001a}
+.photo-tap:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.photo-tap-banner{inset:0;border-radius:14px;display:flex;align-items:flex-start;padding-top:16px}
+.photo-tap-avatar{left:20px;bottom:-31px;width:66px;height:66px;border-radius:50%}
+.photo-removers{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px}
+.photo-removers .text-btn{min-height:44px;padding:0;font-size:13px}
 .photo-now{display:block;margin:0 auto 14px;object-fit:cover}
 .photo-now-avatar{width:140px;height:140px;border-radius:50%}
 .photo-now-banner{width:100%;aspect-ratio:3/1;border-radius:12px}
 .photo-note{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
-.photo-pick{position:relative;cursor:pointer}
-.photo-pick input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
-.photo-pick:focus-within{outline:2px solid var(--rose);outline-offset:2px}
 .crop{display:block;width:100%;margin:0 auto 16px;border-radius:12px;touch-action:none;cursor:grab}
 .crop:active{cursor:grabbing}
 .crop-avatar{max-width:280px;border-radius:50%}

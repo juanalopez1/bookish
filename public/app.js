@@ -36,7 +36,6 @@ const cover = (src, title, ref = "") =>
     : `<div class="book-cover cover-placeholder" ${ref ? `data-open-book="${ref}"` : ""}>${esc(title)}</div>`;
 const svg = (d, size = 18) => `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ico = {
-  camera: svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
   flag: svg('<path d="M6 21V4h12l-3 4.5 3 4.5H6"/>'),
   heart: svg('<path d="M12 20s-7-4.4-7-10a4.2 4.2 0 0 1 7-3 4.2 4.2 0 0 1 7 3c0 5.6-7 10-7 10z"/>'),
   heartFill: svg('<path d="M12 20s-7-4.4-7-10a4.2 4.2 0 0 1 7-3 4.2 4.2 0 0 1 7 3c0 5.6-7 10-7 10z" fill="currentColor"/>'),
@@ -365,7 +364,7 @@ async function renderPageCore(page, keep) {
             html: postActivity(x),
           })),
         ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      root.innerHTML = `<div class="profile-cover${me.banner ? " has-banner" : ""}">${bannerImg(me)}${avatar(me, "avatar profile-avatar")}${me.canUploadPhotos ? photoButton("avatar") + photoButton(tr("banner")) : ""}<div class="profile-tools"><button class="button profile-edit" data-action="edit-profile">${tr("Editar perfil")}</button><button class="icon-btn" data-page="settings" aria-label="${tr("Configuración")}" title="${tr("Configuración")}">${ico.gear}</button></div></div><div class="profile-headline"><div><h1>${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div></div><p class="profile-bio">${esc(p.bio) || tr("Sumá una pequeña bio para que la comunidad te conozca.")}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> ${tr("lecturas")}</span><span><strong data-count="${p.followers}">${p.followers}</strong> ${tr("seguidores")}</span><span><strong data-count="${p.followingCount}">${p.followingCount}</strong> ${tr("siguiendo")}</span><span><strong>${avg ? decimal(avg.toFixed(1)) : "—"}</strong> ${tr("promedio")}</span></div>${me.reportedPhotos ? `<button type="button" class="button reported-btn" data-photo-reports>${ico.flag} ${tr("Fotos reportadas ({n})", { n: me.reportedPhotos })}</button>` : ""}${favoritesHtml(p.favorites, true)}<div class="section-heading"><h2>${tr("Actividad")}</h2><button data-page="diary">${tr("Ver diario →")}</button></div>${items.length ? items.map((x) => x.html).join("") : empty("📖", tr("Todavía no hay actividad"), tr("Tu perfil va a guardar tus lecturas y publicaciones."))}`;
+      root.innerHTML = `<div class="profile-cover${me.banner ? " has-banner" : ""}">${bannerImg(me)}${avatar(me, "avatar profile-avatar")}${me.canUploadPhotos ? photoButton("banner") + photoButton("avatar") : ""}<div class="profile-tools"><button class="button profile-edit" data-action="edit-profile">${tr("Editar perfil")}</button><button class="icon-btn" data-page="settings" aria-label="${tr("Configuración")}" title="${tr("Configuración")}">${ico.gear}</button></div></div><div class="profile-headline"><div><h1>${esc(p.displayName)}</h1><div class="profile-handle">@${esc(p.username)}</div></div></div><p class="profile-bio">${esc(p.bio) || tr("Sumá una pequeña bio para que la comunidad te conozca.")}</p><div class="profile-stats"><span><strong data-count="${p.readings}">${p.readings}</strong> ${tr("lecturas")}</span><span><strong data-count="${p.followers}">${p.followers}</strong> ${tr("seguidores")}</span><span><strong data-count="${p.followingCount}">${p.followingCount}</strong> ${tr("siguiendo")}</span><span><strong>${avg ? decimal(avg.toFixed(1)) : "—"}</strong> ${tr("promedio")}</span></div>${me.reportedPhotos ? `<button type="button" class="button reported-btn" data-photo-reports>${ico.flag} ${tr("Fotos reportadas ({n})", { n: me.reportedPhotos })}</button>` : ""}${favoritesHtml(p.favorites, true)}<div class="section-heading"><h2>${tr("Actividad")}</h2><button data-page="diary">${tr("Ver diario →")}</button></div>${items.length ? items.map((x) => x.html).join("") : empty("📖", tr("Todavía no hay actividad"), tr("Tu perfil va a guardar tus lecturas y publicaciones."))}`;
     } else if (page === "settings") {
       root.innerHTML = settingsHtml();
     } else if (page === "lists") {
@@ -1318,7 +1317,7 @@ function editProfile() {
   openModal(
     tr("Editar perfil"),
     tr("TU PERFIL"),
-    `<form class="profile-form"><div class="field"><label>${tr("Nombre visible")}</label><input name="displayName" maxlength="50" value="${esc(me.displayName)}"></div><div class="field"><label>${tr("Bio")}</label><textarea name="bio" maxlength="240" placeholder="${tr("Contale algo a tu comunidad")}">${esc(me.bio || "")}</textarea></div><div class="field"><label>${tr("Meta de lectura {year} (libros)", { year: new Date().getFullYear() })}</label><input name="goal" type="number" min="0" max="1000" value="${me.goal || ""}" placeholder="${tr("Ej. 24")}"></div><div class="modal-actions"><button type="button" class="button" data-close>${tr("Cancelar")}</button><button class="button primary">${tr("Guardar cambios")}</button></div></form>`,
+    `<form class="profile-form"><div class="field"><label>${tr("Nombre visible")}</label><input name="displayName" maxlength="50" value="${esc(me.displayName)}"></div><div class="field"><label>${tr("Bio")}</label><textarea name="bio" maxlength="240" placeholder="${tr("Contale algo a tu comunidad")}">${esc(me.bio || "")}</textarea></div><div class="field"><label>${tr("Meta de lectura {year} (libros)", { year: new Date().getFullYear() })}</label><input name="goal" type="number" min="0" max="1000" value="${me.goal || ""}" placeholder="${tr("Ej. 24")}"></div>${photoRemovers()}<div class="modal-actions"><button type="button" class="button" data-close>${tr("Cancelar")}</button><button class="button primary">${tr("Guardar cambios")}</button></div></form>`,
     async (fd) => {
       const d = await api("/api/profile", {
         method: "PATCH",
@@ -2312,7 +2311,8 @@ const PHOTO = {
 };
 const photoName = (kind) => (kind === "avatar" ? tr("foto de perfil") : tr("banner"));
 const bannerImg = (u) => (u.banner ? `<img class="cover-img" src="${esc(u.banner)}" alt="">` : "");
-const photoButton = (kind) => `<button type="button" class="photo-btn photo-btn-${kind}" data-photo-edit="${kind}" aria-label="${tr("Cambiar {photo}", { photo: photoName(kind) })}">${ico.camera}</button>`;
+// Botón transparente encima de la foto o del banner propios: tocarlos abre directo la elección de archivo.
+const photoButton = (kind) => `<button type="button" class="photo-tap photo-tap-${kind}" data-photo-edit="${kind}" aria-label="${tr("Cambiar {photo}", { photo: photoName(kind) })}">${kind === "banner" && !me.banner ? tr("Tocá para poner un banner") : ""}</button>`;
 // En el perfil de otra persona: reportar, y sacar la foto para quien administra.
 function photoMenu(p) {
   const kinds = Object.keys(PHOTO).filter((k) => p[k]);
@@ -2326,16 +2326,17 @@ function photoMenu(p) {
       .join(""),
   );
 }
-function photoModal(kind) {
-  const name = photoName(kind),
-    now = me[kind];
-  openModal(
-    kind === "avatar" ? tr("Foto de perfil") : tr("Banner"),
-    tr("TU PERFIL"),
-    `${now ? `<img class="photo-now photo-now-${kind}" src="${esc(now)}" alt="${tr("Tu {photo}", { photo: name })}">` : ""}<p class="photo-note">${tr("La ven las demás personas de Bookish. Antes de publicarla pasa por un filtro automático que rechaza fotos ofensivas.")}</p><div class="modal-actions">${now ? `<button type="button" class="button" data-photo-remove="${kind}">${tr("Sacar")}</button>` : ""}<label class="button primary photo-pick">${now ? tr("Elegir otra") : tr("Elegir foto")}<input type="file" accept="image/jpeg,image/png,image/webp"></label></div>`,
-  );
-  $("#modal-content input[type=file]").onchange = async (e) => {
-    const file = e.target.files[0];
+// En "Editar perfil": sacar la foto o el banner propios.
+function photoRemovers() {
+  const kinds = Object.keys(PHOTO).filter((k) => me[k]);
+  return kinds.length ? `<div class="photo-removers">${kinds.map((k) => `<button type="button" class="text-btn" data-photo-remove="${k}">${tr("Sacar {photo}", { photo: photoName(k) })}</button>`).join("")}</div>` : "";
+}
+function pickPhoto(kind) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/jpeg,image/png,image/webp";
+  input.onchange = async () => {
+    const file = input.files[0];
     if (!file) return;
     const img = new Image();
     img.src = URL.createObjectURL(file);
@@ -2346,6 +2347,7 @@ function photoModal(kind) {
     }
     cropModal(kind, img);
   };
+  input.click();
 }
 // Encuadre: la foto siempre cubre todo el recorte; se mueve arrastrando y se acerca con la barra.
 function cropModal(kind, img) {
@@ -2355,7 +2357,7 @@ function cropModal(kind, img) {
   openModal(
     kind === "avatar" ? tr("Encuadrá tu foto") : tr("Encuadrá tu banner"),
     tr("TU PERFIL"),
-    `<form><canvas class="crop crop-${kind}" width="${w}" height="${h}" tabindex="0" role="img" aria-label="${tr("Tu {photo}. Movela arrastrando o con las flechas.", { photo: name })}"></canvas><div class="field"><label for="crop-zoom">${tr("Acercar")}</label><input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1"></div><div class="modal-actions"><button type="button" class="button" data-close>${tr("Cancelar")}</button><button class="button primary">${tr("Guardar")}</button></div></form>`,
+    `<form><canvas class="crop crop-${kind}" width="${w}" height="${h}" tabindex="0" role="img" aria-label="${tr("Tu {photo}. Movela arrastrando o con las flechas.", { photo: name })}"></canvas><div class="field"><label for="crop-zoom">${tr("Acercar")}</label><input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1"></div><p class="photo-note">${tr("La ven las demás personas de Bookish. Antes de publicarla pasa por un filtro automático que rechaza fotos ofensivas.")}</p><div class="modal-actions"><button type="button" class="button" data-close>${tr("Cancelar")}</button><button class="button primary">${tr("Guardar")}</button></div></form>`,
     async (_, form) => {
       const btn = form.querySelector(".primary");
       if (btn.disabled) throw Error(tr("Ya la estamos subiendo."));
@@ -2449,7 +2451,7 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const d = b.dataset;
   try {
-    if (d.photoEdit) return photoModal(d.photoEdit);
+    if (d.photoEdit) return pickPhoto(d.photoEdit);
     if (d.photoReport) return reportModal(d.photoReport, d.photoUser);
     if ("photoReports" in d) return await reportsModal();
     b.disabled = true;
@@ -2457,6 +2459,7 @@ document.addEventListener("click", async (e) => {
     me = (d.photoKeep ? await send("/api/reports", { photo: d.photoKeep }) : await send("/api/photo", { kind: d.photoRemove, username: d.photoUser, photo: d.photoUrl })).user;
     photosChanged();
     if (d.photoKeep || "fromReports" in d) await reportsModal();
+    else if (b.closest(".profile-form")) b.remove(); // sigue editando, sin perder lo que escribió
     else $("#modal").classList.remove("open");
     if (d.photoRemove) toast(tr("Listo, la sacamos"));
   } catch (err) {
@@ -2520,7 +2523,7 @@ window.addEventListener("appinstalled", () => {
 });
 syncInstallUi();
 // ---- App instalable (PWA) y botón "Actualizar" ----
-const APP_VERSION = "18";
+const APP_VERSION = "19";
 let swReg = null;
 function showUpdateBar() {
   if ($("#update-bar")) return;
