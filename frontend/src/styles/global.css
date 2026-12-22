@@ -139,7 +139,7 @@ a {
 .button.primary:hover {
   background: var(--rose-hover);
 }
-/* El "+" redondo para agregar */
+/* El "+" redondo de las listas */
 .plus-btn {
   display: grid;
   place-items: center;
@@ -155,14 +155,6 @@ a {
 }
 button.plus-btn:hover {
   filter: brightness(1.15);
-}
-.plus-mark {
-  width: 32px;
-  height: 32px;
-}
-.plus-mark.in-chip {
-  width: 20px;
-  height: 20px;
 }
 .empty-state .plus-btn {
   margin: 0 auto;

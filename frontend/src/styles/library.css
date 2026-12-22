@@ -96,6 +96,15 @@
   border-color: var(--rose);
   color: var(--on-rose);
 }
+.shelf-add {
+  width: 100%;
+  aspect-ratio: 2/3;
+  border: 2px dashed var(--dash);
+  border-radius: 6px;
+  background: none;
+  color: var(--rose);
+  font-weight: 600;
+}
 @media (max-width: 1120px) {
   .book-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -418,8 +427,6 @@
   justify-content: flex-start;
 }
 .shelf-add {
-  display: grid;
-  place-items: center;
   align-self: start;
   width: 100%;
   aspect-ratio: 2/3;

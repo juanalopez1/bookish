@@ -306,7 +306,7 @@ export const EN: Record<string, string> = {
 
   // Wishlist y biblioteca
   "Libros que quiero leer": "Books I want to read",
-  "Agregar libro": "Add a book",
+  "＋ Agregar libro": "＋ Add a book",
   "Tu wishlist está en blanco": "Your wishlist is blank",
   "Guardá acá los libros que querés leer más adelante.": "Save the books you want to read later here.",
   "Empezar a leer": "Start reading",
@@ -393,12 +393,14 @@ export const EN: Record<string, string> = {
   "Mover {title} a la izquierda": "Move {title} left",
   "Mover {title} a la derecha": "Move {title} right",
   "✓ Favorito": "✓ Favorite",
+  "＋ Elegir": "＋ Choose",
   "Ya elegiste 4. Quitá uno para cambiarlo.": "You already picked 4. Remove one to change it.",
 
   // Listas
   COLECCIONES: "COLLECTIONS",
   "TUS COLECCIONES": "YOUR COLLECTIONS",
   "Armá listas de libros y descubrí las de otras personas.": "Make book lists and discover other people's.",
+  "＋ Nueva lista": "＋ New list",
   "Nueva lista": "New list",
   "Mis listas": "My lists",
   "De tu gente": "From people you follow",
@@ -421,6 +423,7 @@ export const EN: Record<string, string> = {
   Privada: "Private",
   "actualizada {when}": "updated {when}",
   "Agregar libros": "Add books",
+  "＋ Agregar": "＋ Add",
   "✓ En la lista": "✓ On the list",
   Subir: "Move up",
   Bajar: "Move down",

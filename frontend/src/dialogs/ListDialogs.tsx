@@ -170,7 +170,7 @@ export function AddBooksDialog({ list }: { list: Pick<BookList, "id" | "title" |
                       book={b}
                       on={inList.has(bookKey(b))}
                       onText={tr("✓ En la lista")}
-                      offText={tr("Agregar")}
+                      offText={tr("＋ Agregar")}
                       onClick={() => toggle(b)}
                     />
                   ))

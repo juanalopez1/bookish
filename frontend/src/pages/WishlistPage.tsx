@@ -1,6 +1,5 @@
 // Wishlist: los libros que querés leer.
 import { Empty, Heading } from "../components/Heading.tsx";
-import { PlusButton } from "../components/PlusButton.tsx";
 import { WishCard } from "../components/ShelfCards.tsx";
 import { BookSearchDialog } from "../dialogs/BookSearchDialog.tsx";
 import { tr } from "../i18n/index.tsx";
@@ -24,9 +23,9 @@ export function WishlistPage() {
           {books.map((b) => (
             <WishCard key={b.id} book={b} />
           ))}
-          <div className="shelf-add">
-            <PlusButton label={tr("Agregar libro")} onClick={add} />
-          </div>
+          <button className="shelf-add" onClick={add}>
+            {tr("＋ Agregar libro")}
+          </button>
         </div>
       ) : (
         <Empty
