@@ -1,6 +1,6 @@
 // Guarda la base de Bookish en D1: cada colección (users, readings, lists…) es una fila con su JSON.
 // Es un paso intermedio simple; más adelante se puede pasar a tablas propias.
-const COLLECTIONS = ['users', 'shelves', 'readings', 'posts', 'follows', 'likes', 'comments', 'postLikes', 'postComments', 'lists', 'listLikes', 'listComments'];
+const COLLECTIONS = ['users', 'shelves', 'readings', 'posts', 'follows', 'likes', 'comments', 'postLikes', 'postComments', 'lists', 'listLikes', 'listComments', 'reports'];
 const SESSION_MS = 30 * 24 * 3600 * 1000;
 const INIT = [
   'CREATE TABLE IF NOT EXISTS docs (name TEXT PRIMARY KEY, json TEXT NOT NULL)',
