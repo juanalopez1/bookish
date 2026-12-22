@@ -217,7 +217,9 @@ readingsRoutes.openapi(
     if (b.reread !== undefined) r.reread = !!b.reread;
     if (b.loved !== undefined) r.loved = !!b.loved;
     if (wasOpen && !isOpen(r)) r.createdAt = new Date().toISOString();
-    syncShelf(db, user.id, r);
+    // Corregir una lectura vieja, como sus estrellas, no saca el libro de la wishlist.
+    const wished = db.shelves.some((s) => s.userId === user.id && s.bookId === r.bookId && s.ownership === "wishlist");
+    if (wasOpen || isOpen(r) || !wished) syncShelf(db, user.id, r);
     await persist();
     return c.json({ reading: enrichedReading(r, user.id) }, 200);
   },
@@ -249,7 +251,7 @@ readingsRoutes.openapi(
     tags: ["Lecturas"],
     method: "post",
     path: "/readings/{id}/to-wishlist",
-    summary: "Devolver a la wishlist un libro que estás leyendo: borra la lectura",
+    summary: "Pasar un libro a la wishlist: si lo estás leyendo, borra esa lectura; si no, queda en el diario",
     request: { params: withId },
     responses: ok("{ ok: true }"),
   }),
@@ -259,20 +261,22 @@ readingsRoutes.openapi(
     const id = c.req.param("id"),
       r = db.readings.find((x) => x.id === id && x.userId === user.id);
     if (!r) return fail(c, 404, "No encontramos esa lectura.");
-    if (!isOpen(r)) return fail(c, 400, "Solo podés devolver a la wishlist un libro que estás leyendo.");
-    if (db.shelves.some((s) => s.userId === user.id && s.bookId === r.bookId))
-      return fail(c, 400, "Ya lo tenés en tu estantería.");
-    removeReading(db, id);
-    db.shelves.push({
-      userId: user.id,
-      bookId: r.bookId,
-      book: { id: r.bookId, title: r.book.title, author: r.book.author, cover: r.book.cover },
-      ownership: "wishlist",
-      physicalStatus: "unread",
-      format: r.wish?.format || normFmt(r.format) || "paper",
-      edition: r.wish?.edition || "",
-      location: r.wish?.location || "",
-    });
+    if (isOpen(r)) removeReading(db, id);
+    else if (db.readings.some((x) => x.userId === user.id && x.bookId === r.bookId && isOpen(x)))
+      return fail(c, 400, "Lo estás leyendo ahora. Devolvelo desde “Leyendo ahora”.");
+    const row = db.shelves.find((s) => s.userId === user.id && s.bookId === r.bookId);
+    if (row) Object.assign(row, { ownership: "wishlist", physicalStatus: "unread" });
+    else
+      db.shelves.push({
+        userId: user.id,
+        bookId: r.bookId,
+        book: { id: r.bookId, title: r.book.title, author: r.book.author, cover: r.book.cover },
+        ownership: "wishlist",
+        physicalStatus: "unread",
+        format: r.wish?.format || normFmt(r.format) || "paper",
+        edition: r.wish?.edition || "",
+        location: r.wish?.location || "",
+      });
     await persist();
     return c.json({ ok: true }, 200);
   },

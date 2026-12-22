@@ -352,9 +352,14 @@ export const EN: Record<string, string> = {
   "Quitado de tu wishlist": "Removed from your wishlist",
   Deshacer: "Undo",
   "Volver a la wishlist": "Move back to wishlist",
+  "¿Pasar este libro a tu wishlist?": "Move this book to your wishlist?",
+  "Este libro sale de tu biblioteca y pasa a tu wishlist.":
+    "This book will leave your library and go to your wishlist.",
+  "Se borran la fecha en que lo empezaste, tu puntuación, tu reseña, los me gusta y los comentarios. Tus frases quedan.":
+    "The date you started it, your rating, your review, likes and comments will be deleted. Your quotes will stay.",
+  "Lo estás leyendo ahora. Devolvelo desde “Leyendo ahora”.":
+    "You are reading it now. Move it back from “Reading now”.",
   "Volvió a tu wishlist": "Back in your wishlist",
-  "¿Devolver este libro a tu wishlist? Se borran la fecha en que lo empezaste, tu puntuación, tu reseña, los me gusta y los comentarios. Tus frases quedan.":
-    "Move this book back to your wishlist? The date you started it, your rating, your review, likes and comments will be deleted. Your quotes will stay.",
 
   // Gente y perfil
   "GENTE Y LIBROS": "PEOPLE AND BOOKS",
@@ -580,10 +585,6 @@ export const EN: Record<string, string> = {
   "Todavía no hay reseñas de este libro.": "No reviews of this book yet.",
   "Lectura registrada con tu puntuación": "Read logged with your rating",
   "Lectura registrada con tu corazón": "Read logged with your heart",
-  "Lo tenés como abandonado. Tocá «Empezar de nuevo» cuando quieras volver.":
-    "You marked it as stopped. Tap “Start again” whenever you want to go back.",
-  "Ya empezaste este libro. Podés cambiarlo editando tu lectura.":
-    "You already started this book. You can change that by editing your read.",
   "Ya lo tenés en tu estantería.": "It's already on your shelf.",
   "Ya lo leíste. ¿Empezar una relectura?": "You've already read it. Start a reread?",
 
@@ -707,8 +708,6 @@ export const EN: Record<string, string> = {
     "The date you stopped can't be before the start date.",
   "La fecha de fin no puede ser anterior a la de inicio.": "The end date can't be before the start date.",
   "No encontramos esa lectura.": "We couldn't find that read.",
-  "Solo podés devolver a la wishlist un libro que estás leyendo.":
-    "You can only move a book you are reading back to your wishlist.",
   "La lista necesita un título.": "The list needs a title.",
   "La lista está llena.": "The list is full.",
   "No encontramos esa lista.": "We couldn't find that list.",

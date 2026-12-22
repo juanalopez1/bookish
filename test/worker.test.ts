@@ -107,10 +107,25 @@ ok(JSON.stringify(r.d.shelf) === wishBefore, "vuelve igual, con formato y edici�
 r = await call("b", "GET", "/api/readings");
 ok(r.d.readings.length === 0, "no queda una lectura suelta");
 r = await call("b", "POST", "/api/readings", { book: wished, startedAt: "2026-12-01", finishedAt: "2026-12-02" });
-r = await call("b", "POST", `/api/readings/${r.d.reading.id}/to-wishlist`);
-ok(r.s === 400, "un libro terminado no vuelve a la wishlist");
+const doneId = r.d.reading.id;
+r = await call("b", "POST", `/api/readings/${doneId}/to-wishlist`);
+ok(r.s === 200, "un libro leído vuelve a la wishlist");
+await call("b", "PATCH", `/api/readings/${doneId}`, { rating: 4 });
+r = await call("b", "GET", "/api/shelf");
+ok(r.d.shelf.length === 1 && r.d.shelf[0].ownership === "wishlist", "sale de la biblioteca y sigue ahí al puntuarlo");
 r = await call("b", "GET", "/api/readings");
-await call("b", "DELETE", "/api/readings/" + r.d.readings[0].id);
+ok(r.d.readings.length === 1 && r.d.readings[0].rating === 4, "la lectura terminada queda en el diario");
+r = await call("b", "POST", "/api/readings", { book: wished, startedAt: "2026-12-03" });
+const againId = r.d.reading.id;
+r = await call("b", "POST", `/api/readings/${doneId}/to-wishlist`);
+ok(r.s === 400, "no vuelve desde una lectura vieja si lo estás leyendo");
+await call("b", "PATCH", `/api/readings/${againId}`, { abandonedAt: "2026-12-04" });
+r = await call("b", "POST", `/api/readings/${againId}/to-wishlist`);
+ok(r.s === 200, "un libro abandonado vuelve a la wishlist");
+r = await call("b", "GET", "/api/readings");
+ok(r.d.readings.length === 2, "la lectura abandonada queda en el diario");
+await call("b", "DELETE", "/api/readings/" + againId);
+await call("b", "DELETE", "/api/readings/" + doneId);
 await call("b", "DELETE", "/api/shelf", { id: wished.key });
 // lectura y lista
 r = await call("a", "POST", "/api/readings", {

@@ -3,7 +3,7 @@ import { useRef } from "react";
 import type { Reading } from "../../../shared/types.ts";
 import { useReadingActions } from "../dialogs/useReadingActions.tsx";
 import { tr } from "../i18n/index.tsx";
-import { bookOf, canRestart, isOpen } from "../lib/books.ts";
+import { bookOf, canRestart, isOpen, readingsOf } from "../lib/books.ts";
 import { fmtDay, readingSpan, spanText, when } from "../lib/dates.ts";
 import { useApp, useMe } from "../state/app.ts";
 import { Avatar, PersonName } from "./Avatar.tsx";
@@ -24,9 +24,8 @@ const mediumTag = (m: string) =>
         ? tr("En app")
         : tr("Propio");
 
-// "Terminé", "Abandonar" y, si no es un libro de tu biblioteca, "Volver a la wishlist".
+// "Terminé", "Abandonar" y "Volver a la wishlist", para los libros que estás leyendo.
 export function OpenReadingButtons({ reading }: { reading: Reading }) {
-  const { shelf } = useApp();
   const { register, backToWishlist } = useReadingActions();
   return (
     <div className="now-btns">
@@ -39,21 +38,19 @@ export function OpenReadingButtons({ reading }: { reading: Reading }) {
       <button className="button small finish-btn" onClick={() => register(bookOf(reading), { leave: reading })}>
         {tr("Abandonar")}
       </button>
-      {!shelf.some((b) => b.id === reading.bookId) && (
-        <MoreMenu>
-          <MenuItem icon="heart" onClick={() => backToWishlist(reading)}>
-            {tr("Volver a la wishlist")}
-          </MenuItem>
-        </MoreMenu>
-      )}
+      <MoreMenu>
+        <MenuItem icon="heart" onClick={() => backToWishlist(reading)}>
+          {tr("Volver a la wishlist")}
+        </MenuItem>
+      </MoreMenu>
     </div>
   );
 }
 
 export function ReadingCard({ reading: r, onChange }: { reading: Reading; onChange?: () => void }) {
-  const { openBook, readings, refresh } = useApp();
+  const { openBook, readings, shelf, refresh } = useApp();
   const me = useMe();
-  const { register, restart, remove } = useReadingActions();
+  const { register, restart, remove, backToWishlist } = useReadingActions();
   const commentBox = useRef<HTMLInputElement>(null);
   const user = r.user || me,
     mine = r.userId === me.id,
@@ -62,6 +59,10 @@ export function ReadingCard({ reading: r, onChange }: { reading: Reading; onChan
     book = { ...bookOf(r), title: r.book?.title || tr("Libro sin título") },
     date = left ? r.abandonedAt : open ? r.startedAt || r.createdAt : r.finishedAt || r.createdAt,
     span = readingSpan(r.startedAt, r.finishedAt),
+    // Terminado o abandonado, y que no estés leyendo de nuevo ni tengas ya en la wishlist.
+    canWish =
+      !readingsOf(readings, r.bookId).some(isOpen) &&
+      !shelf.some((b) => b.id === r.bookId && b.ownership === "wishlist"),
     changed = onChange || refresh;
   return (
     <article className="activity-card">
@@ -125,6 +126,11 @@ export function ReadingCard({ reading: r, onChange }: { reading: Reading; onChan
             <MenuItem icon="pencil" onClick={() => register(bookOf(r), { edit: r })}>
               {tr("Editar")}
             </MenuItem>
+            {canWish && (
+              <MenuItem icon="heart" onClick={() => backToWishlist(r)}>
+                {tr("Volver a la wishlist")}
+              </MenuItem>
+            )}
             <MenuItem icon="trash" danger onClick={() => remove(r)}>
               {tr("Borrar")}
             </MenuItem>

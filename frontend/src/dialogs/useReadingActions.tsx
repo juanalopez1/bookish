@@ -2,14 +2,14 @@
 import type { Book, Reading } from "../../../shared/types.ts";
 import { tr } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
-import { bookOf, readingsOf } from "../lib/books.ts";
+import { bookOf, isOpen, readingsOf } from "../lib/books.ts";
 import { today } from "../lib/dates.ts";
 import { useApp } from "../state/app.ts";
 import { BookSearchDialog } from "./BookSearchDialog.tsx";
 import { ReadingDialog, type ReadingOptions } from "./ReadingDialog.tsx";
 
 export function useReadingActions() {
-  const { readings, openModal, closeModal, loadOwn, refresh, toast } = useApp();
+  const { readings, shelf, openModal, closeModal, loadOwn, refresh, toast } = useApp();
 
   // Sin libro, primero pregunta cuál es.
   const register = (book?: Book, options: ReadingOptions = {}) =>
@@ -57,14 +57,21 @@ export function useReadingActions() {
     }
   };
 
-  // Para cuando tocaste "Empezar a leer" sin querer. Pregunta solo si hay algo para perder. Devuelve si se pudo.
+  // Si lo estás leyendo, esa lectura se borra. Si lo terminaste o abandonaste, queda en el diario.
+  // Pregunta solo si hay algo para perder. Devuelve si se pudo.
   const backToWishlist = async (r: Reading) => {
     const hasData =
       (r.startedAt && r.startedAt < today()) || r.rating || r.loved || r.review || r.likes || r.comments.length;
-    const warning = tr(
-      "¿Devolver este libro a tu wishlist? Se borran la fecha en que lo empezaste, tu puntuación, tu reseña, los me gusta y los comentarios. Tus frases quedan.",
-    );
-    if (hasData && !confirm(warning)) return false;
+    const warnings = [
+      shelf.some((b) => b.id === r.bookId && b.ownership !== "wishlist") &&
+        tr("Este libro sale de tu biblioteca y pasa a tu wishlist."),
+      isOpen(r) &&
+        hasData &&
+        tr(
+          "Se borran la fecha en que lo empezaste, tu puntuación, tu reseña, los me gusta y los comentarios. Tus frases quedan.",
+        ),
+    ].filter(Boolean);
+    if (warnings.length && !confirm([tr("¿Pasar este libro a tu wishlist?"), ...warnings].join("\n\n"))) return false;
     try {
       await api(`/api/readings/${r.id}/to-wishlist`, { method: "POST" });
       await loadOwn();

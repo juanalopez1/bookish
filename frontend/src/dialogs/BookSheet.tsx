@@ -104,7 +104,7 @@ function Sheet({ book, data, work, showLists, reload }: SheetProps) {
   const { shelf } = data,
     wish = shelf?.ownership === "wishlist",
     copy = shelf && !wish ? fmtKind(shelf) : "none",
-    status = open ? "reading" : done.length ? "read" : left ? "left" : wish ? "wish" : "";
+    status = open ? "reading" : wish ? "wish" : done.length ? "read" : left ? "left" : "";
 
   const createReading = (body: object) =>
     api("/api/readings", { method: "POST", body: { book, format: "paper", medium: "own", ...body } });
@@ -135,13 +135,10 @@ function Sheet({ book, data, work, showLists, reload }: SheetProps) {
   // ---- Mi lectura ----
   const setWish = async () => {
     if (wish) return run(removeFromShelf);
-    if (open && copy === "none") {
-      if (await backToWishlist(open)) await reload();
+    if (mine.length) {
+      if (await backToWishlist(open || mine[0])) await reload();
       return;
     }
-    if (left && !open && !done.length)
-      return app.toast(tr("Lo tenés como abandonado. Tocá «Empezar de nuevo» cuando quieras volver."));
-    if (open || done.length) return app.toast(tr("Ya empezaste este libro. Podés cambiarlo editando tu lectura."));
     if (copy !== "none") return app.toast(tr("Ya lo tenés en tu estantería."));
     return run(() => saveOnShelf("wishlist", "unread"));
   };
