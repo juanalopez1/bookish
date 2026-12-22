@@ -254,3 +254,15 @@
 .now-btns .button {
   margin-top: 12px;
 }
+/* Los tres puntitos de "Leyendo ahora", en la esquina de la tarjeta */
+.now-top {
+  position: relative;
+}
+.now-top .more-wrap {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+.now-info > :first-child {
+  padding-right: 34px;
+}

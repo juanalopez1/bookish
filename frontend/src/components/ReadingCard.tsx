@@ -24,9 +24,10 @@ const mediumTag = (m: string) =>
         ? tr("En app")
         : tr("Propio");
 
-// "Terminé" y "Abandonar", para los libros que estás leyendo.
+// "Terminé", "Abandonar" y, si no es un libro de tu biblioteca, "Volver a la wishlist".
 export function OpenReadingButtons({ reading }: { reading: Reading }) {
-  const { register } = useReadingActions();
+  const { shelf } = useApp();
+  const { register, backToWishlist } = useReadingActions();
   return (
     <div className="now-btns">
       <button
@@ -38,6 +39,13 @@ export function OpenReadingButtons({ reading }: { reading: Reading }) {
       <button className="button small finish-btn" onClick={() => register(bookOf(reading), { leave: reading })}>
         {tr("Abandonar")}
       </button>
+      {!shelf.some((b) => b.id === reading.bookId) && (
+        <MoreMenu>
+          <MenuItem icon="heart" onClick={() => backToWishlist(reading)}>
+            {tr("Volver a la wishlist")}
+          </MenuItem>
+        </MoreMenu>
+      )}
     </div>
   );
 }

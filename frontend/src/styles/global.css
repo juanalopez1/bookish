@@ -261,6 +261,26 @@ a {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+.toast button {
+  pointer-events: auto;
+  margin: -11px -10px -11px 4px;
+  padding: 11px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* En el celu, arriba de la barra para no tapar el + mientras espera */
+@media (max-width: 700px) {
+  .toast.with-action {
+    bottom: 96px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+  }
+}
 .modal-backdrop {
   display: none;
   position: fixed;

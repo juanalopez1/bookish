@@ -1,4 +1,4 @@
-// Lo que se puede hacer con una lectura desde cualquier pantalla: registrarla, editarla, abandonarla, borrarla o volver a empezar.
+// Lo que se puede hacer con una lectura desde cualquier pantalla: registrarla, editarla, abandonarla, borrarla, volver a empezar o devolverla a la wishlist.
 import type { Book, Reading } from "../../../shared/types.ts";
 import { tr } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
@@ -57,5 +57,25 @@ export function useReadingActions() {
     }
   };
 
-  return { register, restart, remove };
+  // Para cuando tocaste "Empezar a leer" sin querer. Pregunta solo si hay algo para perder. Devuelve si se pudo.
+  const backToWishlist = async (r: Reading) => {
+    const hasData =
+      (r.startedAt && r.startedAt < today()) || r.rating || r.loved || r.review || r.likes || r.comments.length;
+    const warning = tr(
+      "¿Devolver este libro a tu wishlist? Se borran la fecha en que lo empezaste, tu puntuación, tu reseña, los me gusta y los comentarios. Tus frases quedan.",
+    );
+    if (hasData && !confirm(warning)) return false;
+    try {
+      await api(`/api/readings/${r.id}/to-wishlist`, { method: "POST" });
+      await loadOwn();
+      toast(tr("Volvió a tu wishlist"));
+      refresh();
+      return true;
+    } catch (e) {
+      toast(errorText(e));
+      return false;
+    }
+  };
+
+  return { register, restart, remove, backToWishlist };
 }

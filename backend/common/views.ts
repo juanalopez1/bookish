@@ -86,8 +86,9 @@ export function makeViews({ photos, admins, sendMail, db }: Deps) {
 
   function enrichedReading(r: DbReading, viewer: string): Reading {
     const book = db.shelves.find((x) => x.bookId === r.bookId)?.book || r.book;
+    const { wish: _wish, ...rest } = r; // solo lo usa el backend
     const o: Reading = {
-      ...r,
+      ...rest,
       book,
       user: byUser(r.userId),
       likes: db.likes.filter((l) => l.readingId === r.id).length,

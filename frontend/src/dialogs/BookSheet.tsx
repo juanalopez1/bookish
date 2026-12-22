@@ -78,7 +78,7 @@ interface SheetProps {
 function Sheet({ book, data, work, showLists, reload }: SheetProps) {
   const app = useApp();
   const me = useMe();
-  const { register, restart } = useReadingActions();
+  const { register, restart, backToWishlist } = useReadingActions();
   const saveQuote = useSaveQuote();
   const [lists, setLists] = useState(showLists);
 
@@ -133,8 +133,12 @@ function Sheet({ book, data, work, showLists, reload }: SheetProps) {
     });
 
   // ---- Mi lectura ----
-  const setWish = () => {
+  const setWish = async () => {
     if (wish) return run(removeFromShelf);
+    if (open && copy === "none") {
+      if (await backToWishlist(open)) await reload();
+      return;
+    }
     if (left && !open && !done.length)
       return app.toast(tr("Lo tenés como abandonado. Tocá «Empezar de nuevo» cuando quieras volver."));
     if (open || done.length) return app.toast(tr("Ya empezaste este libro. Podés cambiarlo editando tu lectura."));

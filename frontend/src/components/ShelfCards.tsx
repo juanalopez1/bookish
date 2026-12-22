@@ -1,6 +1,7 @@
 // Los libros de la biblioteca (en cuadrícula o en lista) y de la wishlist.
-import type { ShelfBook } from "../../../shared/types.ts";
+import type { Reading, ShelfBook } from "../../../shared/types.ts";
 import { ShelfBookDialog } from "../dialogs/ShelfBookDialog.tsx";
+import { useReadingActions } from "../dialogs/useReadingActions.tsx";
 import { tr } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
 import { fmtKind, fmtName, shelfStatus } from "../lib/books.ts";
@@ -85,6 +86,7 @@ export function ShelfRow({ book }: { book: ShelfBook }) {
 
 export function WishCard({ book }: { book: ShelfBook }) {
   const { openModal, loadOwn, refresh, toast } = useApp();
+  const { backToWishlist } = useReadingActions();
   // Hace el pedido, vuelve a cargar tus libros y avisa.
   const run = async (method: string, path: string, body: object, done: string) => {
     try {
@@ -96,19 +98,28 @@ export function WishCard({ book }: { book: ShelfBook }) {
       toast(errorText(e));
     }
   };
-  const start = () =>
-    run(
-      "POST",
-      "/api/readings",
-      {
-        book: { key: book.id, title: book.title, author: book.author, cover: book.cover },
-        startedAt: today(),
-        finishedAt: "",
-        format: fmtKind(book),
-        medium: "own",
-      },
-      tr("¡A leer! Lo pasamos a “Leyendo ahora”"),
-    );
+  const start = async () => {
+    try {
+      const { reading } = await api<{ reading: Reading }>("/api/readings", {
+        method: "POST",
+        body: {
+          book: { key: book.id, title: book.title, author: book.author, cover: book.cover },
+          startedAt: today(),
+          finishedAt: "",
+          format: fmtKind(book),
+          medium: "own",
+        },
+      });
+      await loadOwn();
+      toast(tr("¡A leer! Lo pasamos a “Leyendo ahora”"), {
+        label: tr("Deshacer"),
+        onClick: () => void backToWishlist(reading),
+      });
+      refresh();
+    } catch (e) {
+      toast(errorText(e));
+    }
+  };
   return (
     <article className="shelf-book wish-book">
       <Cover book={book} link />

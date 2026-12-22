@@ -20,6 +20,11 @@ export interface ModalView {
   replaces: boolean; // true: toma el lugar de otra ventana que ya estaba abierta
 }
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface AppState {
   me: OwnUser | null;
   setMe: (user: OwnUser) => void;
@@ -43,7 +48,7 @@ export interface AppState {
   closeModal: () => void;
   openBook: (book: Book) => void;
   openProfile: (username: string) => void; // lleva a la página de esa persona
-  toast: (text: string) => void;
+  toast: (text: string, action?: ToastAction) => void; // con action, el aviso trae un botón y dura más
 
   enter: (user: OwnUser) => Promise<void>; // al iniciar sesión
   logout: () => Promise<void>;

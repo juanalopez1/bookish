@@ -60,6 +60,7 @@ export interface DbReading {
   spoilers: boolean;
   reread: boolean;
   loved?: boolean;
+  wish?: Pick<DbShelf, "format" | "edition" | "location">; // cómo estaba en la wishlist, por si vuelve
   createdAt: string;
 }
 export interface DbPost {
