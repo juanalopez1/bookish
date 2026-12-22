@@ -56,6 +56,17 @@ await call('b', 'POST', '/api/register', { username: 'beto', email: 'b@b.com', p
 // lectura y lista
 r = await call('a', 'POST', '/api/readings', { book: { key: '/works/1', title: 'Libro 1', author: 'X', cover: '' }, startedAt: '2026-11-01', finishedAt: '2026-11-10', rating: 4.5, format: 'paper', medium: 'own' });
 ok(r.s === 200 || r.s === 201, 'registrar lectura ' + r.s);
+const rid = r.d.reading.id;
+ok(r.d.reading.loved === false, 'una lectura nueva arranca sin corazón');
+await call('a', 'PATCH', '/api/readings/' + rid, { loved: true });
+r = await call('b', 'GET', '/api/profile?username=ana');
+ok(r.d.readings[0].loved === true && r.d.readings[0].rating === 4.5 && r.d.readings[0].likes === 0, 'el corazón se guarda aparte de las estrellas y de los me gusta');
+await call('a', 'PATCH', '/api/readings/' + rid, { rating: 5 });
+r = await call('a', 'GET', '/api/readings');
+ok(r.d.readings[0].loved === true, 'cambiar las estrellas no borra el corazón');
+await call('a', 'PATCH', '/api/readings/' + rid, { loved: false });
+r = await call('a', 'GET', '/api/readings');
+ok(r.d.readings[0].loved === false && r.d.readings[0].rating === 5, 'se puede sacar el corazón');
 r = await call('a', 'POST', '/api/lists', { title: 'Top', ranked: true });
 const lid = r.d.list.id; ok(r.s === 201, 'crear lista');
 r = await call('a', 'POST', `/api/lists/${lid}/books`, { book: { key: '/works/1', title: 'Libro 1', author: 'X' } });

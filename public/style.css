@@ -136,6 +136,17 @@ strong[data-open-book]:hover,.book-name[data-open-book]:hover{text-decoration:un
 .star .hl{left:0}
 .star .hr{right:0}
 .star button:focus-visible{outline:2px solid var(--rose);outline-offset:-2px}
+/* Corazón del libro, al lado de las estrellas */
+.rate-row{display:flex;align-items:center;gap:12px}
+.love-btn{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:10px;background:none;color:#d3d8ce;transition:color .18s}
+.love-btn svg{width:30px;height:30px;transition:transform .18s var(--spring)}
+.love-btn:hover svg{transform:scale(1.12)}
+.love-btn[aria-pressed=true]{color:#c4524a}
+.love-btn.pop svg{animation:heartPop .55s var(--spring)}
+.love-btn:focus-visible{outline:2px solid var(--rose)}
+.loved{display:inline-block;color:#c4524a;vertical-align:-2px}
+.stars+.loved{margin-left:5px}
+.loved svg{display:block;width:15px;height:15px}
 .rate-val{margin-left:10px;font-size:12px;color:var(--muted)}
 .stars{font-size:14px;letter-spacing:1px}
 .st{font-style:normal;color:#d3d8ce}
