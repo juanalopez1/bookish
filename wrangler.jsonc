@@ -12,7 +12,6 @@
   "d1_databases": [{ "binding": "DB", "database_name": "bookish" }],
   // quién ve las fotos reportadas y puede sacarlas (usuarios de Bookish, separados por coma)
   "vars": { "ADMIN_USERNAMES": "juanalopez1" },
-  // Fotos de perfil y banner. Primero hay que crear en Cloudflare el bucket de R2 "bookish-fotos";
-  // después, sacar las barras de la línea de abajo. Sin ella la app anda igual, pero sin fotos.
-  // "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "bookish-fotos" }],
+  // Fotos de perfil y banner. El bucket "bookish-fotos" tiene que existir en Cloudflare (R2); si no, falla la publicación.
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "bookish-fotos" }],
 }

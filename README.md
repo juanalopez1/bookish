@@ -58,7 +58,7 @@ Bookish es una primera versión: las lecturas, listas y perfiles son públicos p
 
 ## Fotos de perfil y banner
 
-Se guardan en R2 y las revisa un modelo de Workers AI antes de publicarlas; si el filtro falla, la foto no se publica. Para prenderlas, creá en Cloudflare un bucket de R2 llamado `bookish-fotos` y después sacá las barras de `r2_buckets` en `wrangler.jsonc`. Hacelo en ese orden: si el bucket no existe, falla la publicación.
+Se guardan en R2 y las revisa un modelo de Workers AI antes de publicarlas; si el filtro falla, la foto no se publica. El bucket de R2 se llama `bookish-fotos` y está conectado en `wrangler.jsonc` (`r2_buckets`). Tiene que existir en Cloudflare antes de publicar: si no, falla la publicación.
 
 `ADMIN_USERNAMES`, en el mismo archivo, dice qué usuarios ven las fotos reportadas y pueden sacarlas.
 
