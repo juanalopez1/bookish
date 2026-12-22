@@ -1,6 +1,6 @@
 {
   "name": "bookish",
-  "version": "24.0.0",
+  "version": "25.0.0",
   "private": true,
   "type": "module",
   "description": "Tu diario lector y comunidad de libros",
