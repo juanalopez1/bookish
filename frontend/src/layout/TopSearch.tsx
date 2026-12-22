@@ -3,7 +3,6 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Book, PublicProfile } from "../../../shared/types.ts";
 import { Avatar } from "../components/Avatar.tsx";
 import { Cover } from "../components/Cover.tsx";
-import { Icon } from "../components/Icon.tsx";
 import { tr } from "../i18n/index.tsx";
 import { api } from "../lib/api.ts";
 import { searchBooks } from "../lib/openLibrary.ts";
@@ -71,9 +70,7 @@ export function TopSearch() {
           found && <FoundItems found={found} />
         )}
       </div>
-      <AddMenu className="add-wrap" buttonClass="button primary add-btn">
-        <Icon name="plus" /> {tr("Agregar")}
-      </AddMenu>
+      <AddMenu className="add-wrap" />
     </div>
   );
 }

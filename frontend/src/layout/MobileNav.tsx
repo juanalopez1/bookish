@@ -30,9 +30,7 @@ export function MobileNav() {
       <NavButton page="diary" label={tr("Diario")}>
         <Icon name="diary" size={22} />
       </NavButton>
-      <AddMenu className="add-wrap add-wrap-m" buttonClass="add-fab" label={tr("Agregar")}>
-        <Icon name="plus" size={24} />
-      </AddMenu>
+      <AddMenu className="add-wrap add-wrap-m" buttonClass="add-fab" />
       <NavButton page="shelf" label={tr("Mis libros")}>
         <Icon name="shelf" size={22} />
       </NavButton>

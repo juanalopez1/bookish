@@ -5,6 +5,7 @@ import { Avatar } from "../components/Avatar.tsx";
 import { Cover } from "../components/Cover.tsx";
 import { Empty, Heading } from "../components/Heading.tsx";
 import { Icon } from "../components/Icon.tsx";
+import { PlusButton } from "../components/PlusButton.tsx";
 import { BooksTabs } from "../components/ShelfCards.tsx";
 import { NewListDialog } from "../dialogs/ListDialogs.tsx";
 import { tr } from "../i18n/index.tsx";
@@ -31,9 +32,7 @@ export function ListsPage({ lists }: { lists: ListSummary[] }) {
         title={tr("Todavía no tenés listas")}
         text={tr("Armá una para tus favoritos, un mood o una pila de pendientes.")}
       >
-        <button className="button primary" onClick={create}>
-          {tr("＋ Crear mi primera lista")}
-        </button>
+        <PlusButton label={tr("Crear mi primera lista")} onClick={create} />
       </Empty>
     ),
     following: (
@@ -62,9 +61,7 @@ export function ListsPage({ lists }: { lists: ListSummary[] }) {
         title={tr("Listas")}
         text={tr("Armá listas de libros y descubrí las de otras personas.")}
       >
-        <button className="button primary" onClick={create}>
-          {tr("＋ Nueva lista")}
-        </button>
+        <PlusButton label={tr("Nueva lista")} onClick={create} />
       </Heading>
       <BooksTabs page="lists" />
       <div className="list-tabs" role="tablist">

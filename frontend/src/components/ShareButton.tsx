@@ -7,10 +7,8 @@ import { Icon } from "./Icon.tsx";
 interface Props {
   title: string;
   address: string; // la parte de la dirección que va después de la barra, como "#lista-123"
-  className: string;
-  icon?: boolean; // true: solo el dibujo, sin la palabra
 }
-export function ShareButton({ title, address, className, icon }: Props) {
+export function ShareButton({ title, address }: Props) {
   const { toast } = useApp();
   const share = async () => {
     const url = location.origin + "/" + address;
@@ -25,12 +23,12 @@ export function ShareButton({ title, address, className, icon }: Props) {
   return (
     <button
       type="button"
-      className={className}
-      aria-label={icon ? tr("Compartir") : undefined}
-      title={icon ? tr("Compartir") : undefined}
+      className="icon-btn share-icon"
+      aria-label={tr("Compartir")}
+      title={tr("Compartir")}
       onClick={share}
     >
-      {icon ? <Icon name="share" /> : tr("Compartir")}
+      <Icon name="share" />
     </button>
   );
 }

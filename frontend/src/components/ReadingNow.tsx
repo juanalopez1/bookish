@@ -8,7 +8,7 @@ import { fmtDay } from "../lib/dates.ts";
 import { useApp } from "../state/app.ts";
 import { BookTitle, Cover } from "./Cover.tsx";
 import { SectionHeading } from "./Heading.tsx";
-import { Icon } from "./Icon.tsx";
+import { PlusButton } from "./PlusButton.tsx";
 import { OpenReadingButtons } from "./ReadingCard.tsx";
 
 export function ReadingNow({ withHeading }: { withHeading?: boolean }) {
@@ -82,9 +82,7 @@ function NowCard({ reading: r }: { reading: Reading }) {
         <label className="qs">
           <input type="checkbox" name="spoilers" /> {tr("spoiler")}
         </label>
-        <button className="button primary small" aria-label={tr("Guardar frase")}>
-          <Icon name="plus" />
-        </button>
+        <PlusButton type="submit" label={tr("Guardar frase")} />
       </form>
     </div>
   );

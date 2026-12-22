@@ -5,6 +5,7 @@ import { Avatar, PersonName } from "../components/Avatar.tsx";
 import { Cover } from "../components/Cover.tsx";
 import { Empty } from "../components/Heading.tsx";
 import { Icon } from "../components/Icon.tsx";
+import { PlusButton } from "../components/PlusButton.tsx";
 import { ShareButton } from "../components/ShareButton.tsx";
 import { AddBooksDialog, EditListDialog } from "../dialogs/ListDialogs.tsx";
 import { tr } from "../i18n/index.tsx";
@@ -72,15 +73,12 @@ export function ListPage({ list: l }: { list: BookList }) {
             <Icon name="comment" /> {l.comments.length}
           </button>
           <ShareButton
-            className="chip-btn"
             title={tr("Lista en Bookish")}
             address={addressOf({ page: "list", listId: l.id, username: "" })}
           />
           {l.mine && (
             <>
-              <button className="chip-btn" onClick={addBooks}>
-                <Icon name="plus" /> {tr("Agregar libros")}
-              </button>
+              <PlusButton label={tr("Agregar libros")} onClick={addBooks} />
               <button className={"chip-btn" + (editing ? " on" : "")} onClick={() => setSorting(!sorting)}>
                 {editing ? tr("Listo") : tr("Ordenar")}
               </button>
@@ -126,11 +124,7 @@ export function ListPage({ list: l }: { list: BookList }) {
           title={tr("Esta lista está vacía")}
           text={l.mine ? tr("Agregá libros para empezar.") : tr("Todavía no tiene libros.")}
         >
-          {l.mine && (
-            <button className="button primary" onClick={addBooks}>
-              {tr("＋ Agregar libros")}
-            </button>
-          )}
+          {l.mine && <PlusButton label={tr("Agregar libros")} onClick={addBooks} />}
         </Empty>
       )}
       <ListComments list={l} run={run} />

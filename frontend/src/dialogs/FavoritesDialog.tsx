@@ -137,7 +137,7 @@ export function FavoritesDialog({ favorites }: { favorites: Book[] }) {
             book={b}
             on={isChosen(b)}
             onText={tr("✓ Favorito")}
-            offText={tr("＋ Elegir")}
+            offText={tr("Elegir")}
             onClick={() => toggle(b)}
           />
         ))}

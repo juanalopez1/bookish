@@ -8,6 +8,7 @@ import { CountUp } from "../components/CountUp.tsx";
 import { Cover } from "../components/Cover.tsx";
 import { Dialog } from "../components/Dialog.tsx";
 import { Icon } from "../components/Icon.tsx";
+import { PlusButton, PlusMark } from "../components/PlusButton.tsx";
 import { Quote } from "../components/PostCard.tsx";
 import { LoveButton, Rating, StarPicker, Stars } from "../components/Stars.tsx";
 import { Synopsis } from "../components/Synopsis.tsx";
@@ -261,15 +262,13 @@ function Sheet({ book, data, work, showLists, reload }: SheetProps) {
                 key={l.id}
                 onClick={() => run(() => api(`/api/lists/${l.id}/books`, { method: "POST", body: { book } }))}
               >
-                {l.has ? "✓" : "＋"} {l.title}
+                {l.has ? "✓" : <PlusMark inChip />} {l.title}
               </button>
             ))
           ) : (
             <span className="quiet">{tr("Todavía no tenés listas.")}</span>
           )}
-          <button className="chip-btn" onClick={() => app.openModal(<NewListDialog />)}>
-            {tr("＋ Nueva lista")}
-          </button>
+          <PlusButton label={tr("Nueva lista")} onClick={() => app.openModal(<NewListDialog />)} />
         </div>
       )}
 

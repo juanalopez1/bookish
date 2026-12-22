@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Format, ShelfBook } from "../../../shared/types.ts";
 import { Empty, Heading } from "../components/Heading.tsx";
 import { Icon } from "../components/Icon.tsx";
+import { PlusButton } from "../components/PlusButton.tsx";
 import { BooksTabs, ShelfCard, ShelfRow } from "../components/ShelfCards.tsx";
 import { BookSearchDialog, type ShelfSpot } from "../dialogs/BookSearchDialog.tsx";
 import { getLang, tr } from "../i18n/index.tsx";
@@ -180,9 +181,9 @@ export function LibraryPage() {
                 <ShelfCard key={b.id} book={b} />
               ))}
               {!f.query && (
-                <button className="shelf-add" onClick={add}>
-                  {tr("＋ Agregar libro")}
-                </button>
+                <div className="shelf-add">
+                  <PlusButton label={tr("Agregar libro")} onClick={add} />
+                </div>
               )}
             </div>
           )

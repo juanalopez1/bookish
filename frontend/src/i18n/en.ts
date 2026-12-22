@@ -306,7 +306,7 @@ export const EN: Record<string, string> = {
 
   // Wishlist y biblioteca
   "Libros que quiero leer": "Books I want to read",
-  "＋ Agregar libro": "＋ Add a book",
+  "Agregar libro": "Add a book",
   "Tu wishlist está en blanco": "Your wishlist is blank",
   "Guardá acá los libros que querés leer más adelante.": "Save the books you want to read later here.",
   "Empezar a leer": "Start reading",
@@ -393,14 +393,13 @@ export const EN: Record<string, string> = {
   "Mover {title} a la izquierda": "Move {title} left",
   "Mover {title} a la derecha": "Move {title} right",
   "✓ Favorito": "✓ Favorite",
-  "＋ Elegir": "＋ Choose",
   "Ya elegiste 4. Quitá uno para cambiarlo.": "You already picked 4. Remove one to change it.",
 
   // Listas
   COLECCIONES: "COLLECTIONS",
   "TUS COLECCIONES": "YOUR COLLECTIONS",
   "Armá listas de libros y descubrí las de otras personas.": "Make book lists and discover other people's.",
-  "＋ Nueva lista": "＋ New list",
+  "Nueva lista": "New list",
   "Mis listas": "My lists",
   "De tu gente": "From people you follow",
   Populares: "Popular",
@@ -408,7 +407,7 @@ export const EN: Record<string, string> = {
   "Todavía no tenés listas.": "You don't have any lists yet.",
   "Armá una para tus favoritos, un mood o una pila de pendientes.":
     "Make one for your favorites, a mood or your to-read pile.",
-  "＋ Crear mi primera lista": "＋ Create my first list",
+  "Crear mi primera lista": "Create my first list",
   "Nadie de tu gente armó listas todavía": "No one you follow has made a list yet",
   "Cuando las personas que seguís creen listas públicas, aparecen acá.":
     "When people you follow create public lists, they'll show up here.",
@@ -422,8 +421,6 @@ export const EN: Record<string, string> = {
   Privada: "Private",
   "actualizada {when}": "updated {when}",
   "Agregar libros": "Add books",
-  "＋ Agregar libros": "＋ Add books",
-  "＋ Agregar": "＋ Add",
   "✓ En la lista": "✓ On the list",
   Subir: "Move up",
   Bajar: "Move down",

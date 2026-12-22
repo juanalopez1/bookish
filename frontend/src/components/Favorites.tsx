@@ -6,7 +6,7 @@ import { bookKey } from "../lib/books.ts";
 import { useApp } from "../state/app.ts";
 import { Cover } from "./Cover.tsx";
 import { SectionHeading } from "./Heading.tsx";
-import { Icon } from "./Icon.tsx";
+import { PlusMark } from "./PlusButton.tsx";
 
 export function Favorites({ books, mine }: { books: Book[]; mine?: boolean }) {
   const { openModal } = useApp();
@@ -32,7 +32,7 @@ export function Favorites({ books, mine }: { books: Book[]; mine?: boolean }) {
             aria-label={tr("Elegir un libro favorito")}
             onClick={edit}
           >
-            <Icon name="plus" />
+            <PlusMark />
           </button>
         ))}
       </div>

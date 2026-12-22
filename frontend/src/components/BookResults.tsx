@@ -4,6 +4,7 @@ import type { Book } from "../../../shared/types.ts";
 import { tr } from "../i18n/index.tsx";
 import { searchBooks } from "../lib/openLibrary.ts";
 import { Cover } from "./Cover.tsx";
+import { PlusMark } from "./PlusButton.tsx";
 
 export type Results = Book[] | "searching" | "failed" | null;
 
@@ -59,7 +60,16 @@ export function TickResult({
       <Cover book={book} />
       <strong>{book.title}</strong>
       <small>{book.author}</small>
-      <span className="lb-tick">{on ? onText : offText}</span>
+      <span className="lb-tick" title={on ? undefined : offText}>
+        {on ? (
+          onText
+        ) : (
+          <>
+            <PlusMark />
+            <span className="sr-only">{offText}</span>
+          </>
+        )}
+      </span>
     </button>
   );
 }
