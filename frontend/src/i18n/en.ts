@@ -409,7 +409,7 @@ export const EN: Record<string, string> = {
   "Todavía no tenés listas.": "You don't have any lists yet.",
   "Armá una para tus favoritos, un mood o una pila de pendientes.":
     "Make one for your favorites, a mood or your to-read pile.",
-  "Crear mi primera lista": "Create my first list",
+  "＋ Crear mi primera lista": "＋ Create my first list",
   "Nadie de tu gente armó listas todavía": "No one you follow has made a list yet",
   "Cuando las personas que seguís creen listas públicas, aparecen acá.":
     "When people you follow create public lists, they'll show up here.",
@@ -423,6 +423,7 @@ export const EN: Record<string, string> = {
   Privada: "Private",
   "actualizada {when}": "updated {when}",
   "Agregar libros": "Add books",
+  "＋ Agregar libros": "＋ Add books",
   "＋ Agregar": "＋ Add",
   "✓ En la lista": "✓ On the list",
   Subir: "Move up",

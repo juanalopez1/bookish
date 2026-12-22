@@ -1,4 +1,4 @@
-// El "+" redondo y verde de las listas: crear una o agregarle libros.
+// El "+" redondo y verde de la pantalla Listas, para crear una.
 import type { ComponentProps } from "react";
 import { Icon } from "./Icon.tsx";
 

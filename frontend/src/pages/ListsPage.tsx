@@ -32,7 +32,9 @@ export function ListsPage({ lists }: { lists: ListSummary[] }) {
         title={tr("Todavía no tenés listas")}
         text={tr("Armá una para tus favoritos, un mood o una pila de pendientes.")}
       >
-        <PlusButton label={tr("Crear mi primera lista")} onClick={create} />
+        <button className="button primary" onClick={create}>
+          {tr("＋ Crear mi primera lista")}
+        </button>
       </Empty>
     ),
     following: (
