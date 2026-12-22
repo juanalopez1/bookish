@@ -8,7 +8,16 @@ import { useInstallNotice } from "../dialogs/InstallSteps.tsx";
 import { tr, useLang } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
 import { loadPage, type PageRequest } from "../pages/index.tsx";
-import { currentStop, FIRST_PAGE, newKey, profileRequest, saveStop, type Stop } from "./address.ts";
+import {
+  addOverlay,
+  currentStop,
+  FIRST_PAGE,
+  newKey,
+  onOverlay,
+  profileRequest,
+  saveStop,
+  type Stop,
+} from "./address.ts";
 import { AppContext, type AppState, type ModalView, type PageView } from "./app.ts";
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -79,7 +88,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const { request, depth } = stop.current;
     const next = { ...request, username: "", ...change };
     // Tocar el botón de la página en la que ya estás la empieza de nuevo, sin sumar otra parada.
-    const same = next.page === request.page && next.listId === request.listId && next.username === request.username;
+    const same =
+      !onOverlay() &&
+      next.page === request.page &&
+      next.listId === request.listId &&
+      next.username === request.username;
     const to = { request: next, key: newKey(), depth: same ? depth : depth + 1 };
     saveStop(to, same ? "replace" : "add");
     return show(to);
@@ -104,6 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const showCurrent = (myUsername: string) => {
     const here = currentStop(myUsername);
     saveStop(here, "replace");
+    if (onOverlay()) leaveOverlay(); // quedó de una ventana que ya no está
     return show(here);
   };
   // Las flechas de atrás y adelante del navegador, y los enlaces a Bookish abiertos en la misma pestaña.
@@ -111,7 +125,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!me) return;
     history.scrollRestoration = "manual"; // la posición la devolvemos nosotros, cuando llegan los datos
     const onMove = () => {
+      if (leaving.current) {
+        // Volvimos solos, al cerrar una ventana: la página ya es la que está en pantalla.
+        leaving.current = false;
+        saveStop(stop.current, "replace");
+        if (modalOpen.current) addOverlay(stop.current);
+        return;
+      }
       closeModal();
+      if (!onOverlay() && history.state?.key === stop.current.key) return; // atrás con una ventana abierta: solo la cierra
       void showCurrent(me.username);
     };
     addEventListener("popstate", onMove);
@@ -120,6 +142,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // ---- Ventanas ----
   const [modal, setModal] = useState<ModalView | null>(null);
+  const modalOpen = useRef(false);
+  modalOpen.current = !!modal?.open;
+  const leaving = useRef(false); // true: estamos sacando del historial la parada de una ventana
+  const leaveOverlay = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    history.back();
+  };
+  useEffect(() => {
+    if (!me) return;
+    if (!modal?.open) {
+      if (onOverlay()) leaveOverlay();
+    } else if (!onOverlay()) addOverlay(stop.current);
+  }, [modal?.open]);
   const openModal = (content: ReactNode) =>
     setModal((last) => ({ content, id: (last?.id ?? 0) + 1, open: true, replaces: !!last?.open }));
   const closeModal = () => setModal((last) => last && { ...last, content: null, open: false });
