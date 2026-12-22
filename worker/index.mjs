@@ -1,6 +1,7 @@
 import core from '../src/core.js';
 import authMod from '../src/auth.js';
 import { init, loadDb, saveDb, loadSession, saveSessions } from './d1store.mjs';
+import { translatedSynopsis } from './synopsis.mjs';
 
 const { createApi } = core;
 const auth = authMod.makeAuth();
@@ -38,11 +39,26 @@ async function handleApi(request, env) {
   return json(503, { error: 'Hay mucha actividad en este momento. Probá de nuevo.' });
 }
 
+// Va aparte de createApi porque no usa los datos de Bookish, solo la sesión.
+async function handleSynopsis(request, env, url) {
+  await init(env.DB);
+  if (!(await loadSession(env.DB, tokenOf(request.headers.get('cookie'))))) return json(401, { error: 'Iniciá sesión para continuar.' });
+  const id = url.searchParams.get('id') || '', lang = url.searchParams.get('lang') || '';
+  if (!/^\/works\/OL\d{1,12}W$/.test(id) || !['es', 'en'].includes(lang)) return json(400, { error: 'No pudimos traducir esta sinopsis por ahora.' });
+  try {
+    return json(200, { text: await translatedSynopsis(env, id, lang) });
+  } catch (e) {
+    console.error('Sinopsis sin traducir', id, lang, e);
+    return json(503, { error: 'No pudimos traducir esta sinopsis por ahora.' });
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
+      if (url.pathname === '/api/synopsis' && request.method === 'GET') return await handleSynopsis(request, env, url);
       return await handleApi(request, env);
     } catch (e) {
       console.error(e);

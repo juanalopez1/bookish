@@ -8,5 +8,6 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"], // marca que requests pasan por el worker (back)
   },
+  "ai": { "binding": "AI" }, // traduce las sinopsis (Workers AI)
   "d1_databases": [{ "binding": "DB", "database_name": "bookish" }],
 }

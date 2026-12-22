@@ -7,6 +7,7 @@ const INIT = [
   'CREATE TABLE IF NOT EXISTS meta (id INTEGER PRIMARY KEY, v INTEGER NOT NULL, token TEXT)',
   'INSERT OR IGNORE INTO meta (id, v, token) VALUES (1, 0, \'\')',
   'CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS synopses (id TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (id, lang))',
   'CREATE INDEX IF NOT EXISTS sessions_created ON sessions (created_at)',
 ];
 let ready = null;

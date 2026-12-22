@@ -26,7 +26,8 @@ swap(
   `const APP_VERSION = "${next}"`,
 );
 swap("public/index.html", /style\.css\?v=\d+/, `style.css?v=${next}`);
-swap("public/index.html", /app\.js\?v=\d+/, `app.js?v=${next}`);
+for (const f of ["prefs", "en", "app"])
+  swap("public/index.html", new RegExp(`/${f}\\.js\\?v=\\d+`), `/${f}.js?v=${next}`);
 console.log(
   `Versión ${actual} → ${next}. Reiniciá el servidor y la gente verá el aviso "Actualizar".`,
 );

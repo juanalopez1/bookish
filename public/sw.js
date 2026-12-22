@@ -2,7 +2,7 @@
    Para publicar una versión nueva: node subir-version.js  (sube VERSION acá y en app.js / index.html) */
 const VERSION = "16";
 const CACHE = "bookish-" + VERSION;
-const SHELL = ["/", "/manifest.webmanifest", "/style.css?v=" + VERSION, "/app.js?v=" + VERSION, "/icons/icon-192.png", "/icons/icon-512.png"];
+const SHELL = ["/", "/manifest.webmanifest", "/style.css?v=" + VERSION, "/prefs.js?v=" + VERSION, "/en.js?v=" + VERSION, "/app.js?v=" + VERSION, "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   // No se activa sola: espera a que la persona toque "Actualizar".
