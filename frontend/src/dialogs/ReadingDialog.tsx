@@ -7,7 +7,7 @@ import { Segmented } from "../components/Segmented.tsx";
 import { LoveButton, StarPicker } from "../components/Stars.tsx";
 import { tr } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
-import { bookKey, canRestart, readingsOf } from "../lib/books.ts";
+import { bookKey, canRestart, isOpen, readingsOf } from "../lib/books.ts";
 import { fmtDay, readingSpan, today } from "../lib/dates.ts";
 import { useApp } from "../state/app.ts";
 import { useReadingActions } from "./useReadingActions.tsx";
@@ -24,8 +24,10 @@ export interface ReadingOptions {
 export function ReadingDialog({ book, finish, leave, edit, status: initial, after }: ReadingOptions & { book: Book }) {
   const { readings, posts, openModal, closeModal, loadOwn, refresh, toast } = useApp();
   const { remove } = useReadingActions();
-  const r = finish || leave || edit,
-    key = bookKey(book),
+  const key = bookKey(book);
+  // Si ya lo estás leyendo, se cierra esa lectura en vez de sumar otra.
+  const [current] = useState(() => (finish || leave || edit ? undefined : readingsOf(readings, key).find(isOpen)));
+  const r = finish || leave || edit || current,
     again = !r && readingsOf(readings, key).some((x) => x.finishedAt),
     lastPage = posts.find((p) => p.kind === "quote" && p.book?.key === key && p.page)?.page;
   const [status, setStatus] = useState<Status>(
@@ -35,7 +37,11 @@ export function ReadingDialog({ book, finish, leave, edit, status: initial, afte
         ? "left"
         : edit
           ? "reading"
-          : initial || "reading",
+          : current
+            ? initial === "left"
+              ? "left"
+              : "finished"
+            : initial || "reading",
   );
   const [start, setStart] = useState(r ? r.startedAt : status === "reading" ? today() : "");
   const [startTouched, setStartTouched] = useState(!!r);
@@ -126,14 +132,19 @@ export function ReadingDialog({ book, finish, leave, edit, status: initial, afte
     <Dialog title={title} eyebrow={tr("TU DIARIO")}>
       <DialogBook book={book} />
       <DialogForm onSubmit={save}>
-        {!r && (
+        {current && (
+          <p className="hint">
+            {tr("Ya lo estás leyendo, desde el {date}.", { date: fmtDay(current.startedAt || current.createdAt) })}
+          </p>
+        )}
+        {(!r || current) && (
           <Segmented
             name="status"
             label={tr("Estado de la lectura")}
             value={status}
             onChange={changeStatus}
             options={[
-              ["reading", tr("Estoy leyéndolo")],
+              ...(current ? [] : [["reading", tr("Estoy leyéndolo")] as [Status, string]]),
               ["finished", tr("Ya lo terminé")],
               ["left", tr("Lo abandoné")],
             ]}

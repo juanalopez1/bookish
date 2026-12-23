@@ -585,6 +585,8 @@ export const EN: Record<string, string> = {
   "Todavía no hay reseñas de este libro.": "No reviews of this book yet.",
   "Lectura registrada con tu puntuación": "Read logged with your rating",
   "Lectura registrada con tu corazón": "Read logged with your heart",
+  "Ya lo estás leyendo.": "You're already reading it.",
+  "Ya lo estás leyendo, desde el {date}.": "You've been reading it since {date}.",
   "Ya lo tenés en tu estantería.": "It's already on your shelf.",
   "Ya lo leíste. ¿Empezar una relectura?": "You've already read it. Start a reread?",
 

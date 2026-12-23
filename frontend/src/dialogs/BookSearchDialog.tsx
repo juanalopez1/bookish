@@ -7,6 +7,7 @@ import { CloseButton, Dialog } from "../components/Dialog.tsx";
 import { CopyFormatPicker, formatOf, ownershipOf } from "../components/Segmented.tsx";
 import { tr } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
+import { bookKey, isOpen, readingsOf } from "../lib/books.ts";
 import { useApp } from "../state/app.ts";
 
 export interface ShelfSpot {
@@ -19,7 +20,7 @@ type Props =
   | { label: string; shelf: ShelfSpot; onPick?: undefined };
 
 export function BookSearchDialog({ label, shelf, onPick }: Props) {
-  const { openModal, closeModal, loadOwn, refresh, toast } = useApp();
+  const { readings, shelf: myBooks, openModal, closeModal, loadOwn, refresh, toast } = useApp();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Results>(null);
   const [copy, setCopy] = useState({
@@ -35,6 +36,13 @@ export function BookSearchDialog({ label, shelf, onPick }: Props) {
       closeModal();
       onPick(book);
       return;
+    }
+    // A la wishlist no va un libro que ya tenés o que estás leyendo.
+    if (shelf.ownership === "wishlist") {
+      const key = bookKey(book);
+      if (readingsOf(readings, key).some(isOpen)) return toast(tr("Ya lo estás leyendo."));
+      if (myBooks.some((b) => b.id === key && b.ownership !== "wishlist"))
+        return toast(tr("Ya lo tenés en tu estantería."));
     }
     const spot = choosesFormat ? { ...shelf, format: formatOf(copy), ownership: ownershipOf(copy) } : shelf;
     try {
