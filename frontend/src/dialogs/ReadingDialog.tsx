@@ -17,11 +17,20 @@ export interface ReadingOptions {
   finish?: Reading; // la lectura que se termina
   leave?: Reading; // la que se abandona
   edit?: Reading; // la que se corrige
+  publish?: boolean; // al terminar, deja marcado "Publicarla" aunque la reseña sea un borrador
   status?: Status; // en una lectura nueva, la opción marcada al abrir
   after?: () => void; // qué hacer al terminar, como volver a la ficha del libro
 }
 
-export function ReadingDialog({ book, finish, leave, edit, status: initial, after }: ReadingOptions & { book: Book }) {
+export function ReadingDialog({
+  book,
+  finish,
+  leave,
+  edit,
+  publish: publishNow,
+  status: initial,
+  after,
+}: ReadingOptions & { book: Book }) {
   const { readings, posts, openModal, closeModal, loadOwn, refresh, toast } = useApp();
   const { remove } = useReadingActions();
   const key = bookKey(book);
@@ -48,7 +57,7 @@ export function ReadingDialog({ book, finish, leave, edit, status: initial, afte
   const [rating, setRating] = useState(r?.rating || 0);
   const [loved, setLoved] = useState(!!r?.loved);
   // Si venías escribiendo un borrador, sigue sin publicarse hasta que elijas lo contrario.
-  const [publish, setPublish] = useState(!r?.draft);
+  const [publish, setPublish] = useState(publishNow || !r?.draft);
   const reviewBox = useRef<HTMLTextAreaElement>(null);
   const next = after || refresh;
 

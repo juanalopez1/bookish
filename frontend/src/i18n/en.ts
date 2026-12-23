@@ -541,8 +541,8 @@ export const EN: Record<string, string> = {
   "Borrador de tu reseña · solo lo ves vos": "Draft of your review · only you can see it",
   "TU BORRADOR": "YOUR DRAFT",
   "Lo que vas pensando mientras leés…": "What you're thinking as you read…",
-  "Se guarda solo y lo ves solo vos. Cuando termines el libro, decidís si lo publicás.":
-    "It saves by itself and only you can see it. When you finish the book, you decide whether to publish it.",
+  "Se guarda solo y lo ves solo vos. Publicar también marca el libro como terminado.":
+    "It saves by itself and only you can see it. Posting it also marks the book as finished.",
   "Se guarda solo y lo ves solo vos, hasta que lo publiques.":
     "It saves by itself and only you can see it until you publish it.",
   "Se guarda solo y lo ves solo vos.": "It saves by itself and only you can see it.",
@@ -551,10 +551,9 @@ export const EN: Record<string, string> = {
   "No se pudo guardar": "Couldn't save",
   "No se pudo guardar tu borrador.": "Your draft couldn't be saved.",
   "Volver al borrador": "Back to the draft",
-  "Borrar borrador": "Delete draft",
+  "Dejar en borrador": "Keep as draft",
   "¿Borrar este borrador? No se puede recuperar.": "Delete this draft? You can't get it back.",
   "Borrador borrado": "Draft deleted",
-  "Publicar reseña": "Publish review",
   "Reseña publicada": "Review published",
   "Es una relectura": "This is a reread",
   "Fechas · hoy por defecto": "Dates · today by default",

@@ -6,6 +6,7 @@ import { tr } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
 import { bookOf, isOpen } from "../lib/books.ts";
 import { useApp } from "../state/app.ts";
+import { ReadingDialog } from "./ReadingDialog.tsx";
 
 interface Content {
   draft: string;
@@ -102,9 +103,22 @@ export function DraftDialog({ reading: r, after, unsaved }: Props) {
       return save();
     }, tr("Borrador borrado"));
   };
+  // Las reseñas se publican con el libro terminado: si todavía lo estás leyendo, primero pasa por "Terminé de leer".
+  const finishAndPublish = async () => {
+    setBusy(true);
+    try {
+      await save();
+      openModal(<ReadingDialog book={bookOf(r)} finish={{ ...r, ...saved.current }} publish after={after} />);
+    } catch (e) {
+      toast(errorText(e));
+      setBusy(false);
+    }
+  };
   const publish = () => {
+    if (busy) return;
     const { draft: review, spoilers } = latest.current;
     if (!review.trim()) return toast(tr("Escribí algo antes de publicar."));
+    if (isOpen(r)) return void finishAndPublish();
     void finish(
       () =>
         inQueue(async () => {
@@ -121,7 +135,7 @@ export function DraftDialog({ reading: r, after, unsaved }: Props) {
       <div className="draft-dialog">
         <p className="hint">
           {isOpen(r)
-            ? tr("Se guarda solo y lo ves solo vos. Cuando termines el libro, decidís si lo publicás.")
+            ? tr("Se guarda solo y lo ves solo vos. Publicar también marca el libro como terminado.")
             : r.finishedAt
               ? tr("Se guarda solo y lo ves solo vos, hasta que lo publiques.")
               : tr("Se guarda solo y lo ves solo vos.")}
@@ -153,20 +167,20 @@ export function DraftDialog({ reading: r, after, unsaved }: Props) {
         <div className="modal-actions">
           {content.draft && (
             <button type="button" className="button danger" disabled={busy} onClick={remove}>
-              {tr("Borrar borrador")}
+              {tr("Borrar")}
             </button>
           )}
           <button
             type="button"
-            className={"button" + (r.finishedAt ? "" : " primary")}
+            className={"button" + (r.abandonedAt ? " primary" : "")}
             disabled={busy}
             onClick={() => finish(save)}
           >
-            {tr("Listo")}
+            {tr("Dejar en borrador")}
           </button>
-          {r.finishedAt && (
+          {!r.abandonedAt && (
             <button type="button" className="button primary" disabled={busy} onClick={publish}>
-              {tr("Publicar reseña")}
+              {tr("Publicar")}
             </button>
           )}
         </div>
