@@ -162,7 +162,7 @@ export function DraftDialog({ reading: r, after, unsaved }: Props) {
             disabled={busy}
             onClick={() => finish(save)}
           >
-            {tr("Listo")}
+            {r.finishedAt ? tr("Listo") : tr("Publicar")}
           </button>
           {r.finishedAt && (
             <button type="button" className="button primary" disabled={busy} onClick={publish}>
