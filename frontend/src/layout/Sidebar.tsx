@@ -1,6 +1,7 @@
 // El menú de la izquierda, en pantallas grandes.
 import { AvatarFace } from "../components/Avatar.tsx";
 import { Icon, type IconName } from "../components/Icon.tsx";
+import { Logo } from "../components/Logo.tsx";
 import { useInstall } from "../dialogs/InstallSteps.tsx";
 import { tr } from "../i18n/index.tsx";
 import { usePwa } from "../lib/pwa.ts";
@@ -10,7 +11,7 @@ import { NavButton } from "./NavButton.tsx";
 export function Brand() {
   return (
     <>
-      <span className="brand-mark">b.</span>
+      <Logo />
       <span>bookish</span>
     </>
   );

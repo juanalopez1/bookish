@@ -29,6 +29,9 @@
   --danger-line: #5b3b37;
   --heart: #e5776e;
   --star-off: #4a544b;
+  --bird-body: #f7f3ea;
+  --bird-wing: #a9c0a6;
+  --bird-wing-back: #6f8b72;
   color-scheme: dark;
 }
 [data-theme="dark"] .modal-backdrop {

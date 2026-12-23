@@ -25,17 +25,18 @@
     serif;
   margin: 0 0 43px 6px;
 }
-.brand-mark {
-  width: 37px;
-  height: 37px;
-  display: grid;
-  place-items: center;
-  background: var(--rose-soft);
-  color: var(--rose);
-  font:
-    700 20px "Playfair Display",
-    serif;
-  border-radius: 13px;
+.logo {
+  width: 46px;
+  flex: 0 0 auto;
+}
+.logo-body {
+  fill: var(--bird-body);
+}
+.logo-wing {
+  fill: var(--bird-wing);
+}
+.logo-wing-back {
+  fill: var(--bird-wing-back);
 }
 .side-label {
   font-size: 11px;
@@ -275,10 +276,8 @@
     margin: 0;
     gap: 8px;
   }
-  .mobile-head .brand-mark {
-    width: 31px;
-    height: 31px;
-    font-size: 17px;
+  .mobile-head .logo {
+    width: 40px;
   }
   .mobile-head .avatar {
     border: 0;
@@ -424,9 +423,6 @@
   border-radius: 0;
   cursor: pointer;
   min-height: 44px;
-}
-.mobile-head .brand-mark {
-  flex: 0 0 auto;
 }
 .mobile-head .avatar {
   appearance: none;

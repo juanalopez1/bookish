@@ -42,10 +42,8 @@
     serif;
   margin-bottom: 57px;
 }
-.auth-logo .brand-mark {
-  width: 33px;
-  height: 33px;
-  font-size: 17px;
+.auth-logo .logo {
+  width: 44px;
 }
 .auth-copy .eyebrow {
   color: var(--sage);

@@ -1,6 +1,7 @@
 // La entrada: iniciar sesión, crear cuenta y "Olvidé mi contraseña". También decide, al abrir la app, si ya tenés sesión.
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { OwnUser } from "../../../shared/types.ts";
+import { Logo } from "../components/Logo.tsx";
 import { PasswordField } from "../components/PasswordField.tsx";
 import { NoticeDialog } from "../dialogs/AccountDialogs.tsx";
 import { getLang, setLang, tr } from "../i18n/index.tsx";
@@ -84,7 +85,7 @@ export function AuthScreen() {
           {lang("en", "English")}
         </div>
         <div className="auth-logo">
-          <span className="brand-mark">b.</span> bookish
+          <Logo /> bookish
         </div>
         <div className="auth-copy">
           <div className="eyebrow">{tr("TU VIDA, EN LIBROS")}</div>

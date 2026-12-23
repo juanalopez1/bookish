@@ -30,6 +30,9 @@
   --danger-line: #e9d0cb;
   --heart: #c4524a;
   --star-off: #d3d8ce;
+  --bird-body: #3f5c4a;
+  --bird-wing: #8fa98e;
+  --bird-wing-back: #c3d0bc;
   color-scheme: light;
 }
 * {
