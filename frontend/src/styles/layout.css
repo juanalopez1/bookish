@@ -412,33 +412,6 @@
   white-space: nowrap;
   font-size: 13px;
 }
-.add-wrap-m {
-  display: none;
-}
-.add-fab {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--rose);
-  color: var(--on-rose);
-  border: 0;
-  display: grid;
-  place-items: center;
-  margin-top: -22px;
-  box-shadow: 0 8px 20px #26332a40;
-}
-@media (max-width: 700px) {
-  .add-wrap-m {
-    display: block;
-  }
-  .add-wrap-m .add-menu {
-    top: auto;
-    bottom: calc(100% + 12px);
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-  }
-}
 /* Logo del encabezado móvil: sin forma de botón */
 .mobile-head .brand {
   appearance: none;
@@ -475,12 +448,6 @@
 .right-rail .rail-card:nth-child(2) {
   animation-delay: 0.08s;
 }
-.add-fab {
-  transition: transform 0.2s var(--spring);
-}
-.add-fab:active {
-  transform: scale(0.92);
-}
 .nav-item {
   position: relative;
   transition:
@@ -507,24 +474,12 @@
   animation: menuIn 0.2s var(--ease);
   transform-origin: top right;
 }
-@media (max-width: 700px) {
-  .add-wrap-m .add-menu.open {
-    animation: menuInM 0.2s var(--ease);
-  }
-}
-/* barra inferior: 5 lugares, el + queda en el centro */
+/* barra inferior: 5 lugares iguales */
 .mobile-nav > * {
   flex: 1 1 0;
   display: grid;
   place-items: center;
   min-width: 0;
-}
-.mobile-nav .add-wrap-m {
-  display: grid;
-  place-items: center;
-}
-.mobile-nav .add-fab {
-  margin-top: -24px;
 }
 .user-chip .icon-btn {
   width: 40px;

@@ -68,7 +68,3 @@
 [data-theme="dark"] .left-span {
   color: #d9ae9b;
 }
-[data-theme="dark"] .mobile-nav .add-fab {
-  background: var(--rose);
-  color: var(--on-rose);
-}

@@ -1,4 +1,4 @@
-// El botón "Agregar" y su menú.
+// El botón "Agregar" y su menú, en pantallas grandes.
 import type { ReactNode } from "react";
 import { MenuItem, useMenu } from "../components/Menu.tsx";
 import { BookSearchDialog } from "../dialogs/BookSearchDialog.tsx";
@@ -10,10 +10,9 @@ import { useApp } from "../state/app.ts";
 interface Props {
   className: string;
   buttonClass: string;
-  label?: string;
   children: ReactNode;
 }
-export function AddMenu({ className, buttonClass, label, children }: Props) {
+export function AddMenu({ className, buttonClass, children }: Props) {
   const { openModal } = useApp();
   const { register } = useReadingActions();
   const saveQuote = useSaveQuote();
@@ -22,7 +21,7 @@ export function AddMenu({ className, buttonClass, label, children }: Props) {
     openModal(<BookSearchDialog label={title} shelf={{ ownership, physicalStatus: "unread", format: "paper" }} />);
   return (
     <div className={className}>
-      <button className={buttonClass} aria-label={label} {...menu.buttonProps}>
+      <button className={buttonClass} {...menu.buttonProps}>
         {children}
       </button>
       <div className={"add-menu" + (menu.open ? " open" : "")} role="menu">

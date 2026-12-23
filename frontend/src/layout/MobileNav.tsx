@@ -3,7 +3,6 @@ import { AvatarFace } from "../components/Avatar.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { tr } from "../i18n/index.tsx";
 import { useApp } from "../state/app.ts";
-import { AddMenu } from "./AddMenu.tsx";
 import { NavButton } from "./NavButton.tsx";
 import { Brand } from "./Sidebar.tsx";
 
@@ -30,9 +29,9 @@ export function MobileNav() {
       <NavButton page="diary" label={tr("Diario")}>
         <Icon name="diary" size={22} />
       </NavButton>
-      <AddMenu className="add-wrap add-wrap-m" buttonClass="add-fab" label={tr("Agregar")}>
-        <Icon name="plus" size={24} />
-      </AddMenu>
+      <NavButton page="discover" label={tr("Gente")}>
+        <Icon name="users" size={22} />
+      </NavButton>
       <NavButton page="shelf" label={tr("Mis libros")}>
         <Icon name="shelf" size={22} />
       </NavButton>
