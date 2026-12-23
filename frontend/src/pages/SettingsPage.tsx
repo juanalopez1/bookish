@@ -1,4 +1,4 @@
-// Configuración: apariencia, idioma, cuenta y la app.
+// Configuración: cuenta (con cerrar sesión), apariencia, idioma y la app.
 import { type ReactNode, useState } from "react";
 import { Heading } from "../components/Heading.tsx";
 import { Icon, type IconName } from "../components/Icon.tsx";
@@ -12,12 +12,12 @@ import { useApp, useMe } from "../state/app.ts";
 import { getTheme, setTheme } from "../theme.ts";
 
 export function SettingsPage() {
-  const { goTo, logout, toast } = useApp();
+  const { goTo, toast } = useApp();
   const { canInstall } = usePwa();
   const install = useInstall();
   const [theme, changeTheme] = useState(getTheme());
-  const item = (icon: IconName, label: ReactNode, action: () => void, className = "") => (
-    <button type="button" className={"acct-item " + className} onClick={action}>
+  const item = (icon: IconName, label: ReactNode, action: () => void) => (
+    <button type="button" className="acct-item" onClick={action}>
       <Icon name={icon} size={20} />
       <span>{label}</span>
     </button>
@@ -28,6 +28,7 @@ export function SettingsPage() {
         {tr("← Mi perfil")}
       </button>
       <Heading kicker={tr("TU BOOKISH")} title={tr("Configuración")} text={tr("Dejá la app a tu gusto.")} />
+      <AccountSettings />
       <section className="set-block">
         <h2 id="set-theme">{tr("Apariencia")}</h2>
         <Segmented
@@ -59,7 +60,6 @@ export function SettingsPage() {
         />
         <p className="hint">{tr("Las sinopsis también se traducen a este idioma.")}</p>
       </section>
-      <AccountSettings />
       <section className="set-block">
         <h2>{tr("La app")}</h2>
         <div className="set-list">
@@ -74,7 +74,6 @@ export function SettingsPage() {
               if (notice) toast(notice);
             },
           )}
-          {item("logout", tr("Cerrar sesión"), logout, "out")}
         </div>
       </section>
     </>
@@ -82,13 +81,24 @@ export function SettingsPage() {
 }
 
 function AccountSettings() {
-  const { openModal } = useApp();
+  const { openModal, logout } = useApp();
   const me = useMe();
   const needsVerify = useNeedsVerify();
   return (
     <section className="acc-section">
       <h2 className="bk-section">{tr("Cuenta")}</h2>
       <div className="acc-card">
+        <div className="acc-row acc-who">
+          <div className="acc-copy">
+            <strong>{me.displayName}</strong>
+            <p>@{me.username}</p>
+          </div>
+          <div className="acc-actions">
+            <button className="button danger" onClick={logout}>
+              <Icon name="logout" /> {tr("Cerrar sesión")}
+            </button>
+          </div>
+        </div>
         <div className="acc-row">
           <div className="acc-copy">
             <strong>{tr("Correo")}</strong>

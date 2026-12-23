@@ -424,6 +424,18 @@
   cursor: pointer;
   min-height: 44px;
 }
+.mobile-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mobile-head .icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
 .mobile-head .avatar {
   appearance: none;
   -webkit-appearance: none;

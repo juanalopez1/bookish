@@ -13,9 +13,19 @@ export function MobileHead() {
       <button className="brand" onClick={() => goTo("home")}>
         <Brand />
       </button>
-      <button className="avatar" aria-label={tr("Mi perfil")} onClick={() => goTo("profile")}>
-        {me && <AvatarFace user={me} />}
-      </button>
+      <div className="mobile-head-tools">
+        <button
+          className="icon-btn"
+          aria-label={tr("Configuración")}
+          title={tr("Configuración")}
+          onClick={() => goTo("settings")}
+        >
+          <Icon name="gear" size={22} />
+        </button>
+        <button className="avatar" aria-label={tr("Mi perfil")} onClick={() => goTo("profile")}>
+          {me && <AvatarFace user={me} />}
+        </button>
+      </div>
     </header>
   );
 }

@@ -20,10 +20,6 @@
   color: var(--muted);
   margin-left: 4px;
 }
-.acct-item.out {
-  color: var(--danger);
-  margin-top: 8px;
-}
 /* Configuración: cuenta */
 .acc-card {
   border: 1px solid var(--line);
@@ -88,6 +84,11 @@
 .acc-actions .button {
   min-height: 44px;
 }
+.acc-actions .danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 @media (max-width: 700px) {
   .acc-row {
     flex-direction: column;
@@ -95,6 +96,14 @@
   }
   .acc-actions {
     justify-content: flex-start;
+  }
+  /* Tu nombre y "Cerrar sesión" van en el mismo renglón */
+  .acc-who {
+    flex-direction: row;
+    align-items: center;
+  }
+  .acc-who .acc-copy {
+    overflow-wrap: anywhere;
   }
 }
 .set-block,

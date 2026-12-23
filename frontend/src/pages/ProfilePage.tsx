@@ -44,14 +44,6 @@ export function ProfilePage({ data: { profile, readings, posts } }: { data: Prof
           <button className="button profile-edit" onClick={() => openModal(<EditProfileDialog />)}>
             {tr("Editar perfil")}
           </button>
-          <button
-            className="icon-btn"
-            aria-label={tr("Configuración")}
-            title={tr("Configuración")}
-            onClick={() => goTo("settings")}
-          >
-            <Icon name="gear" size={20} />
-          </button>
         </div>
       </div>
       <div className="profile-headline">
