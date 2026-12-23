@@ -64,6 +64,7 @@ const readingBody = {
   medium: text("own, borrowed, library o app"),
   rating: number("De 0 a 5, con medias"),
   review: text("Reseña"),
+  draft: text("Borrador de la reseña: solo lo ve quien lo escribe"),
   spoilers: yesNo("La reseña tiene spoilers"),
   reread: yesNo("Es una relectura"),
   loved: yesNo("Con corazón"),
@@ -121,6 +122,7 @@ readingsRoutes.openapi(
       medium: b.medium || "own",
       rating: Math.max(0, Math.min(5, Number(b.rating) || 0)),
       review: String(b.review || "").slice(0, 3000),
+      draft: String(b.draft || "").slice(0, 3000),
       spoilers: !!b.spoilers,
       reread: !!b.reread,
       loved: !!b.loved,
@@ -213,6 +215,7 @@ readingsRoutes.openapi(
     if (b.medium) r.medium = String(b.medium).slice(0, 20);
     if (b.rating !== undefined) r.rating = Math.max(0, Math.min(5, Number(b.rating) || 0));
     if (b.review !== undefined) r.review = String(b.review || "").slice(0, 3000);
+    if (b.draft !== undefined) r.draft = String(b.draft || "").slice(0, 3000);
     if (b.spoilers !== undefined) r.spoilers = !!b.spoilers;
     if (b.reread !== undefined) r.reread = !!b.reread;
     if (b.loved !== undefined) r.loved = !!b.loved;

@@ -80,6 +80,7 @@ Las cuentas se comparten entre quienes usan la misma instancia del servidor. Par
 - Buscar perfiles, seguir y dejar de seguir. Cada perfil es una página con su enlace (`#perfil-<usuario>`).
 - Feed de lecturas, likes y comentarios.
 - Diario con reseña, valoración de media a cinco estrellas, corazón para los libros que más te gustaron, fechas, formato y procedencia.
+- Borrador de la reseña: se empieza mientras leés, se guarda solo y lo ve solo quien lo escribe hasta que lo publica.
 - Tiempo de lectura al terminar un libro, y libros abandonados con página y motivo.
 - Estantería, libros sin leer y wishlist, con edición, estado físico y ubicación.
 - Listas con nombre y descripción.

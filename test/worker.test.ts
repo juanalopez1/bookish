@@ -156,6 +156,35 @@ const lid = r.d.list.id;
 ok(r.s === 201, "crear lista");
 r = await call("a", "POST", `/api/lists/${lid}/books`, { book: { key: "/works/1", title: "Libro 1", author: "X" } });
 ok(r.d.list.count === 1, "agregar libro a la lista");
+// borrador de la reseña
+const dbook = { key: "/works/DRAFT", title: "Con borrador", author: "X" };
+r = await call("a", "POST", "/api/readings", { book: dbook, startedAt: "2026-12-01", draft: "vengo pensando esto" });
+const draftId = r.d.reading.id;
+ok(r.d.reading.draft === "vengo pensando esto" && !r.d.reading.review, "la reseña empieza como borrador");
+r = await call("a", "PATCH", `/api/readings/${draftId}`, { draft: "vengo pensando otra cosa" });
+ok(r.d.reading.draft === "vengo pensando otra cosa", "el borrador se sigue escribiendo");
+await call("a", "PATCH", `/api/readings/${draftId}`, { finishedAt: "2026-12-10" });
+await call("b", "POST", "/api/follow", { username: "ana" });
+const allText = async (who) =>
+  (
+    await Promise.all(
+      ["/api/feed", "/api/profile?username=ana", "/api/readings", "/api/book?id=/works/DRAFT"].map((p) =>
+        call(who, "GET", p),
+      ),
+    )
+  )
+    .map((x) => x.txt)
+    .join();
+let theirs = await allText("b");
+ok(theirs.includes("Con borrador") && !theirs.includes("vengo pensando"), "nadie más recibe el borrador");
+ok((await allText("a")).includes("vengo pensando otra cosa"), "quien lo escribe sí lo recibe");
+r = await call("a", "GET", "/api/book?id=/works/DRAFT");
+ok(r.d.reviews.length === 0, "un borrador no cuenta como reseña del libro");
+await call("a", "PATCH", `/api/readings/${draftId}`, { review: "ya la pensé", draft: "" });
+theirs = await allText("b");
+ok(theirs.includes("ya la pensé") && !theirs.includes("vengo pensando"), "al publicarla la ven los demás");
+await call("a", "DELETE", `/api/readings/${draftId}`);
+
 // abandonar un libro
 const book2 = { key: "/works/2", title: "Libro 2", author: "Y" };
 r = await call("a", "POST", "/api/readings", { book: book2, startedAt: "2026-11-01" });

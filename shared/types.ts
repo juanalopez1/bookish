@@ -68,6 +68,7 @@ export interface Reading {
   medium: string;
   rating: number; // de 0 (sin puntuar) a 5, con medias
   review: string;
+  draft?: string; // la reseña sin publicar: solo la recibe quien la escribe
   spoilers: boolean;
   reread: boolean;
   loved?: boolean;

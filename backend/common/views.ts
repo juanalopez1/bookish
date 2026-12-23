@@ -98,6 +98,7 @@ export function makeViews({ photos, admins, sendMail, db }: Deps) {
     if (r.userId !== viewer) {
       delete o.abandonedPage;
       delete o.abandonedReason;
+      delete o.draft;
     }
     return o;
   }

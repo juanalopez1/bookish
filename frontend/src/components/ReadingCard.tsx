@@ -24,9 +24,9 @@ const mediumTag = (m: string) =>
         ? tr("En app")
         : tr("Propio");
 
-// "Terminé", "Abandonar" y "Volver a la wishlist", para los libros que estás leyendo.
+// "Terminé", "Abandonar", la reseña y "Volver a la wishlist", para los libros que estás leyendo.
 export function OpenReadingButtons({ reading }: { reading: Reading }) {
-  const { register, backToWishlist } = useReadingActions();
+  const { register, writeReview, backToWishlist } = useReadingActions();
   return (
     <div className="now-btns">
       <button
@@ -37,6 +37,9 @@ export function OpenReadingButtons({ reading }: { reading: Reading }) {
       </button>
       <button className="button small finish-btn" onClick={() => register(bookOf(reading), { leave: reading })}>
         {tr("Abandonar")}
+      </button>
+      <button className="button small finish-btn" onClick={() => writeReview(reading)}>
+        <Icon name="pencil" /> {reading.draft ? tr("Seguir reseña") : tr("Empezar reseña")}
       </button>
       <MoreMenu>
         <MenuItem icon="heart" onClick={() => backToWishlist(reading)}>
@@ -50,7 +53,7 @@ export function OpenReadingButtons({ reading }: { reading: Reading }) {
 export function ReadingCard({ reading: r, onChange }: { reading: Reading; onChange?: () => void }) {
   const { openBook, readings, shelf, refresh } = useApp();
   const me = useMe();
-  const { register, restart, remove, backToWishlist } = useReadingActions();
+  const { register, writeReview, restart, remove, backToWishlist } = useReadingActions();
   const commentBox = useRef<HTMLInputElement>(null);
   const user = r.user || me,
     mine = r.userId === me.id,
@@ -110,6 +113,15 @@ export function ReadingCard({ reading: r, onChange }: { reading: Reading; onChan
             ) : (
               <div style={{ marginTop: 6 }}>{r.review}</div>
             ))}
+          {mine && !open && r.draft && (
+            <div className="draft-note">
+              <small>{tr("Borrador de tu reseña · solo lo ves vos")}</small>
+              <p>{r.draft}</p>
+              <button className="button small finish-btn" onClick={() => writeReview(r)}>
+                <Icon name="pencil" /> {tr("Seguir reseña")}
+              </button>
+            </div>
+          )}
           {mine && open && <OpenReadingButtons reading={r} />}
           {mine && canRestart(readings, r) && (
             <button className="button small finish-btn" onClick={async () => (await restart(r)) && refresh()}>

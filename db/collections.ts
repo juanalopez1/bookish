@@ -57,6 +57,7 @@ export interface DbReading {
   medium: string;
   rating: number;
   review: string;
+  draft?: string; // la reseña sin publicar
   spoilers: boolean;
   reread: boolean;
   loved?: boolean;

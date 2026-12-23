@@ -78,7 +78,7 @@ interface SheetProps {
 function Sheet({ book, data, work, showLists, reload }: SheetProps) {
   const app = useApp();
   const me = useMe();
-  const { register, restart, backToWishlist } = useReadingActions();
+  const { register, writeReview, restart, backToWishlist } = useReadingActions();
   const saveQuote = useSaveQuote();
   const [lists, setLists] = useState(showLists);
 
@@ -101,6 +101,7 @@ function Sheet({ book, data, work, showLists, reload }: SheetProps) {
     done = mine.filter((r) => r.finishedAt),
     left = mine.find((r) => r.abandonedAt),
     last: Reading | undefined = done[0] || open; // la lectura que se puntúa
+  const drafting = open || mine.find((r) => r.draft); // la lectura cuya reseña se está escribiendo
   const { shelf } = data,
     wish = shelf?.ownership === "wishlist",
     copy = shelf && !wish ? fmtKind(shelf) : "none",
@@ -252,6 +253,11 @@ function Sheet({ book, data, work, showLists, reload }: SheetProps) {
         <button className="button" onClick={() => saveQuote(book, backToSheet)}>
           <Icon name="quote" /> {tr("Guardar una frase")}
         </button>
+        {drafting && (
+          <button className="button" onClick={() => writeReview(drafting, backToSheet)}>
+            <Icon name="pencil" /> {drafting.draft ? tr("Seguir reseña") : tr("Empezar reseña")}
+          </button>
+        )}
       </div>
       {lists && (
         <div className="bk-lists">

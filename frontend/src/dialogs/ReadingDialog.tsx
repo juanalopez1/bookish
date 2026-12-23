@@ -1,5 +1,5 @@
 // El formulario del diario: registrar una lectura, terminarla, abandonarla o editarla.
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import type { Book, Reading } from "../../../shared/types.ts";
 import { CloseButton, Dialog, DialogBook, DialogForm } from "../components/Dialog.tsx";
 import { Cover } from "../components/Cover.tsx";
@@ -47,6 +47,9 @@ export function ReadingDialog({ book, finish, leave, edit, status: initial, afte
   const [startTouched, setStartTouched] = useState(!!r);
   const [rating, setRating] = useState(r?.rating || 0);
   const [loved, setLoved] = useState(!!r?.loved);
+  // Si venías escribiendo un borrador, sigue sin publicarse hasta que elijas lo contrario.
+  const [publish, setPublish] = useState(!r?.draft);
+  const reviewBox = useRef<HTMLTextAreaElement>(null);
   const next = after || refresh;
 
   const changeStatus = (value: Status) => {
@@ -74,8 +77,9 @@ export function ReadingDialog({ book, finish, leave, edit, status: initial, afte
       format: text("format"),
       medium: text("medium"),
       rating: finished ? rating : r?.rating || 0,
-      review: finished ? text("review") : r?.review || "",
-      spoilers: finished && data.has("spoilers"),
+      review: finished ? (publish ? text("review") : "") : r?.review || "",
+      draft: finished ? (publish ? "" : text("review")) : undefined, // si no lo terminaste, el borrador queda como está
+      spoilers: finished ? data.has("spoilers") : !!r?.spoilers,
       reread: finished ? data.has("reread") : !!r?.reread,
       loved: finished ? loved : !!r?.loved,
     };
@@ -202,11 +206,35 @@ export function ReadingDialog({ book, finish, leave, edit, status: initial, afte
             <label htmlFor="f-review">{tr("Tu reseña")}</label>
             <textarea
               id="f-review"
+              ref={reviewBox}
               name="review"
               maxLength={3000}
               placeholder={tr("¿Qué te dejó esta lectura?")}
-              defaultValue={r?.review}
+              defaultValue={r?.review || r?.draft}
             />
+            {r?.draft && (
+              <button
+                type="button"
+                className="text-btn draft-clear"
+                onClick={() => {
+                  reviewBox.current!.value = "";
+                  reviewBox.current!.focus();
+                }}
+              >
+                {tr("Borrar y escribir de nuevo")}
+              </button>
+            )}
+            <Segmented
+              name="publish"
+              label={tr("Qué hacer con la reseña")}
+              value={publish ? "publish" : "draft"}
+              onChange={(v) => setPublish(v === "publish")}
+              options={[
+                ["publish", tr("Publicarla")],
+                ["draft", tr("Dejarla en borrador")],
+              ]}
+            />
+            {!publish && <p className="hint draft-hint">{tr("El borrador lo ves solo vos.")}</p>}
           </>,
         )}
         {only(

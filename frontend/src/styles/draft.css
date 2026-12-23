@@ -1,0 +1,37 @@
+/* El borrador de la reseña: su ventana y el recuadro en el diario. */
+
+.draft-dialog textarea {
+  min-height: 240px;
+}
+.draft-status {
+  display: block;
+  min-height: 18px;
+  margin-top: 6px;
+}
+.draft-dialog .modal-actions {
+  flex-wrap: wrap;
+}
+.draft-clear {
+  display: block;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.draft-hint {
+  margin: 8px 0 0;
+}
+.draft-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--dash);
+  border-radius: 12px;
+}
+.draft-note small {
+  color: var(--muted);
+}
+.draft-note p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 4px 0 0;
+}

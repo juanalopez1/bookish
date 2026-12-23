@@ -1,4 +1,4 @@
-// Lo que se puede hacer con una lectura desde cualquier pantalla: registrarla, editarla, abandonarla, borrarla, volver a empezar o devolverla a la wishlist.
+// Lo que se puede hacer con una lectura desde cualquier pantalla: registrarla, editarla, abandonarla, escribir su reseña, borrarla, volver a empezar o devolverla a la wishlist.
 import type { Book, Reading } from "../../../shared/types.ts";
 import { tr } from "../i18n/index.tsx";
 import { api, errorText } from "../lib/api.ts";
@@ -6,6 +6,7 @@ import { bookOf, isOpen, readingsOf } from "../lib/books.ts";
 import { today } from "../lib/dates.ts";
 import { useApp } from "../state/app.ts";
 import { BookSearchDialog } from "./BookSearchDialog.tsx";
+import { DraftDialog } from "./DraftDialog.tsx";
 import { ReadingDialog, type ReadingOptions } from "./ReadingDialog.tsx";
 
 export function useReadingActions() {
@@ -20,6 +21,10 @@ export function useReadingActions() {
         <BookSearchDialog label={tr("¿Qué libro es?")} onPick={(b) => register(b, options)} />
       ),
     );
+
+  // El borrador de la reseña. after es qué hacer al cerrarlo, como volver a la ficha del libro.
+  const writeReview = (reading: Reading, after?: () => void) =>
+    openModal(<DraftDialog reading={reading} after={after} />);
 
   // Empieza de cero un libro abandonado. Devuelve si se pudo.
   const restart = async (r: Reading) => {
@@ -61,7 +66,13 @@ export function useReadingActions() {
   // Pregunta solo si hay algo para perder. Devuelve si se pudo.
   const backToWishlist = async (r: Reading) => {
     const hasData =
-      (r.startedAt && r.startedAt < today()) || r.rating || r.loved || r.review || r.likes || r.comments.length;
+      (r.startedAt && r.startedAt < today()) ||
+      r.rating ||
+      r.loved ||
+      r.review ||
+      r.draft ||
+      r.likes ||
+      r.comments.length;
     const warnings = [
       shelf.some((b) => b.id === r.bookId && b.ownership !== "wishlist") &&
         tr("Este libro sale de tu biblioteca y pasa a tu wishlist."),
@@ -84,5 +95,5 @@ export function useReadingActions() {
     }
   };
 
-  return { register, restart, remove, backToWishlist };
+  return { register, writeReview, restart, remove, backToWishlist };
 }
